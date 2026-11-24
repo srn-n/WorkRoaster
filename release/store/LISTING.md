@@ -50,18 +50,26 @@ Made in Sydney by Simply Made Studio.
 |---|---|---|
 | App icon | `icon-512.png` | 512 × 512 PNG |
 | Feature graphic | `feature-graphic-1024x500.png` | 1024 × 500 PNG/JPEG |
-| Phone screenshots | `screenshots/01…08.png` | 1080 × 2160, 2–8 required |
+| Phone screenshots | `screenshots/phone/01…08.png` | 1080 × 2160, 2–8 required |
+| 7-inch tablet screenshots | `screenshots/tablet-7-inch/01…08.png` | 1200 × 1920, up to 8 |
+| 10-inch tablet screenshots (covers 11-inch) | `screenshots/tablet-10-inch/01…08.png` | 2560 × 1600, up to 8 |
 
-The screenshots use made-up sample shifts (a casual café job), never real records.
+Every screenshot leads with what makes WorkRoaster different, with a
+headline on top. They use made-up sample work (a barista job with weekend
+rates and overtime, food delivery paid per task, an office salary, and a
+weekend tutoring job in its own profile), never real records. The same eight
+are in all three sizes, in this order:
 
-1. `01-current-cycle`: the current pay cycle, tax estimate and shift bars
-2. `02-add-record`: adding a shift
-3. `03-calendar`: the work calendar
-4. `04-history`: pay-cycle history with PDF, JPG and Excel export
-5. `05-backup-export`: backup, restore and reset
-6. `06-themes`: colour themes
-7. `07-dark`: dark mode
+1. `01-take-home-pay`: tax estimated every pay cycle (*Know your take-home pay*)
+2. `02-every-way-you-get-paid`: jobs paid hourly, per task, monthly or yearly
+3. `03-weekend-and-overtime`: Saturday rate and overtime worked out
+4. `04-pay-cycles-by-job`: pay-cycle history split by job, with PDF/JPG/Excel
+5. `05-profiles`: separate profiles (*Main jobs* / *Weekend tutoring*)
+6. `06-themes`: four themes, light and dark
+7. `07-guide`: the built-in guide
 8. `08-clock-in`: the live clock-in timer
+
+How they're made: `tools/README.md`.
 
 ## App content answers
 
