@@ -120,7 +120,14 @@ test('the app never loads remote content or opens other origins in its WebView',
 
 test('one version for the website and the app (package.json)', () => {
   assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
-  assert.match(read('android/app/build.gradle'), /JsonSlurper\(\)\.parse\(rootProject\.file\('\.\.\/package\.json'\)\)\.version/);
+  assert.match(read('android/app/build.gradle'), /JsonSlurper\(\)\.parse\(rootProject\.file\('\.\.\/package\.json'\)\)/);
+  assert.match(read('android/app/build.gradle'), /packageJson\.androidVersionCode/);
+  assert.match(read('.github/workflows/build-android-apk.yml'), /androidVersionCode/);
+  assert.doesNotMatch(read('.github/workflows/build-android-apk.yml'), /MAJOR \* 10000/);
+});
+
+test('the Play version code is a plain counter (stays put until a Play upload)', () => {
+  assert.ok(Number.isInteger(pkg.androidVersionCode) && pkg.androidVersionCode >= 1);
   assert.match(read('vite.config.js'), /__APP_VERSION__/);
   assert.match(read('.github/workflows/build-android-apk.yml'), /does not match package\.json version/);
 });
@@ -140,4 +147,15 @@ test('the upload key can never be committed (the repo is public)', () => {
 test('the agent brief stays on the owner\'s computer, not in the public repo', () => {
   const ignore = read('.gitignore').split(/\r?\n/);
   assert.ok(ignore.includes('AGENTS.md') && ignore.includes('CLAUDE.md'));
+});
+
+test('scheduled notifications never ask for exact alarms', () => {
+  // Without isExactNotification:false the local-notifications plugin opens
+  // Android's "Alarms and reminders" page, whose switch is grey because the
+  // manifest removes SCHEDULE_EXACT_ALARM on purpose.
+  const src = read('src/native.js');
+  const calls = src.split('LocalNotifications.schedule(').slice(1);
+  assert.ok(calls.length >= 1);
+  for (const c of calls) assert.match(c.slice(0, 600), /isExactNotification:\s*false/);
+  assert.match(read('android/app/src/main/AndroidManifest.xml'), /SCHEDULE_EXACT_ALARM" tools:node="remove"/);
 });

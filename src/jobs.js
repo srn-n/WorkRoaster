@@ -80,6 +80,16 @@ export function findJob(jobs, jobId) {
 }
 
 /**
+ * The job a NEW record starts with: the only active job when there is exactly
+ * one, otherwise none (the person picks). They can still switch to "No job"
+ * or another job before saving.
+ */
+export function defaultJobIdForNewRecord(jobs) {
+  const active = activeJobs(jobs);
+  return active.length === 1 ? active[0].id : '';
+}
+
+/**
  * Jobs to offer in a job <select>: active jobs, plus (if editing a
  * record) whichever job it currently references even if that job has
  * since been archived — mirrors settings.js#optionsForSelect, so an old

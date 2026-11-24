@@ -1,6 +1,7 @@
 {
   "name": "workroaster",
-  "version": "0.0.3",
+  "version": "1.0.0",
+  "androidVersionCode": 1,
   "description": "A simple personal work-hours and earnings tracker — vanilla JS, no build-heavy framework, your data stays in your browser.",
   "type": "module",
   "private": true,

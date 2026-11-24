@@ -68,6 +68,12 @@ function defaultSettings() {
     // it's never used to reinterpret a record's already-stored
     // `paymentAmount` — see docs/data-model.md.
     payCalculationMode: 'payment',
+    // Salary + schedule for records WITHOUT a job when payCalculationMode is
+    // "monthlyFixed" or "yearlyFixed" (Settings → Workflow). Same shape as
+    // a job's fixedPay; each record keeps its own snapshot when saved.
+    fixedPay: normalizeFixedPay(null),
+    // Settings → Appearance: the calculator card on the home page.
+    showCalculator: true,
     // Optional workflow: when true, a NEW record's working time is
     // calculated automatically from Starting time + Ending time instead
     // of manually typed hours/minutes. Off by default so an upgrade
@@ -455,7 +461,9 @@ export function normalizeSettings(stored) {
     paymentTypes: normalizeOptionList(stored.paymentTypes, base.paymentTypes),
     payCycleLengthDays: [7, 14, 30, 365].includes(Number(stored.payCycleLengthDays)) ? Number(stored.payCycleLengthDays) : base.payCycleLengthDays,
     payCycleAnchor: normalizeCycleAnchor(stored.payCycleAnchor),
-    payCalculationMode: ['payment', 'hourlyRate'].includes(stored.payCalculationMode) ? stored.payCalculationMode : base.payCalculationMode,
+    payCalculationMode: ['payment', 'hourlyRate', 'monthlyFixed', 'yearlyFixed'].includes(stored.payCalculationMode) ? stored.payCalculationMode : base.payCalculationMode,
+    fixedPay: normalizeFixedPay(stored.fixedPay),
+    showCalculator: typeof stored.showCalculator === 'boolean' ? stored.showCalculator : base.showCalculator,
     calculateDurationFromEndTime:
       typeof stored.calculateDurationFromEndTime === 'boolean' ? stored.calculateDurationFromEndTime : base.calculateDurationFromEndTime,
     exportVisibility: normalizeExportVisibility(stored.exportVisibility),

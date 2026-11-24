@@ -317,7 +317,20 @@ function syncBrowserBarColor() {
   });
   // Android app: the page runs edge to edge behind the system bars, so their
   // icons must contrast with the page colour (light icons on a dark theme).
-  if (nativeModule) nativeModule.setBarsForDarkPage(isDarkColor(bg));
+  if (nativeModule) nativeModule.setBarsForDarkPage(isDarkColor(bg), cssColorToHex(bg));
+}
+
+/** A CSS colour as #rrggbb (via the browser's own parser), or null. */
+function cssColorToHex(value) {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  if (!probe.style.color) return null;
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+  const rgb = getComputedStyle(probe).color.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+  probe.remove();
+  if (!rgb) return null;
+  return `#${rgb.slice(1, 4).map((n) => Math.round(Number(n)).toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** True for a dark CSS colour (#rgb, #rrggbb or rgb()/rgba()). */
@@ -359,6 +372,35 @@ function justSelected(input) {
  *  motion, or Settings → Appearance → Motion is "Minimal". */
 function motionReduced() {
   return state.settings?.motionStyle === 'minimal' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Show or hide a block with a short open/close animation. `apply(show)` does
+ * the real change (hidden attribute, display…); closing waits for the
+ * animation, and a newer call cancels an older one still running. Instant
+ * when motion is reduced.
+ */
+function revealToggle(el, show, apply) {
+  if (!el) return apply(show);
+  const token = (el._wrRevealToken || 0) + 1;
+  el._wrRevealToken = token;
+  el.classList.remove('wr-reveal-in', 'wr-reveal-out');
+  if (motionReduced()) return apply(show);
+  if (show) {
+    apply(true);
+    void el.offsetWidth;
+    el.classList.add('wr-reveal-in');
+    el.addEventListener('animationend', () => el.classList.remove('wr-reveal-in'), { once: true });
+    return;
+  }
+  el.classList.add('wr-reveal-out');
+  const finish = () => {
+    if (el._wrRevealToken !== token) return;
+    el.classList.remove('wr-reveal-out');
+    apply(false);
+  };
+  el.addEventListener('animationend', finish, { once: true });
+  setTimeout(finish, 320);
 }
 
 /** 0 … 100 → --header-transparency 0 … 1 (styles.css turns it into tint and blur). */
@@ -525,7 +567,7 @@ function renderNotesPage() {
       <div class="notes-head">
         <a class="btn secondary small notes-back" href="#" id="btn-notes-back">${icon('arrowLeft', 'icon-sm')}Records</a>
         <div class="notes-title-wrap">
-          <h2 class="notes-title" id="notes-title">Quick notes</h2>
+          <h2 class="notes-title" id="notes-title" tabindex="-1">Quick notes</h2>
           <p class="notes-sub">${profileName ? `For <b>${esc(profileName)}</b> · ` : ''}<span id="notes-summary">${pending.length} pending${done.length ? ` · ${done.length} done` : ''}</span></p>
         </div>
       </div>
@@ -623,7 +665,7 @@ async function deleteNote(id) {
   if (!note) return;
   if (!(await askConfirm(`“${note.text.slice(0, 120)}${note.text.length > 120 ? '…' : ''}”`, { title: 'Delete this note?', confirmLabel: 'Delete', danger: true }))) return;
   if (state.noteEditingId === id) state.noteEditingId = null;
-  focusAfterRender = focusById('note-new');
+  focusAfterRender = focusById('notes-title');
   commitNotes(state.notes.filter((n) => n.id !== id), 'Note deleted.');
 }
 
@@ -718,7 +760,9 @@ function onHashChange() {
   if (view === state.view) return;
   state.view = view;
   state.noteEditingId = null;
-  focusAfterRender = focusById(view === 'notes' ? 'note-new' : 'btn-notes');
+  // Opening Notes puts focus on its heading, not the text box, so a phone
+  // keyboard doesn't jump up; the person taps the box when they want it.
+  focusAfterRender = focusById(view === 'notes' ? 'notes-title' : 'btn-notes');
   render();
   window.scrollTo({ top: 0 });
 }
@@ -1404,7 +1448,11 @@ function formPayHint(mode) {
 }
 
 function jobSubtitle(job) {
-  if (!job) return 'No job selected — enter your rate or payment manually below.';
+  if (!job) {
+    const mode = globalPayMode();
+    if (calc.isFixedPayMode(mode)) return `No job · ${payModeLabel(mode)} · ${fixedPayAmountLabel(mode, state.settings.fixedPay)} · ${fixedScheduleLabel(state.settings.fixedPay)} (Settings → Workflow)`;
+    return 'No job selected — enter your rate or payment manually below.';
+  }
   const mode = jobPayMode(job);
   if (mode === 'hourlyRate') return `Hourly · ${money(job.baseRate)} base rate`;
   if (calc.isFixedPayMode(mode)) return `${payModeLabel(mode)} · ${fixedPayAmountLabel(mode, job.fixedPay)} · ${fixedScheduleLabel(job.fixedPay)}`;
@@ -1531,6 +1579,24 @@ function renderPayComparison(b) {
       <div class="pay-comparison-item pay-comparison-diff ${diffClass}"><span class="pay-comparison-label">Difference</span><span class="pay-comparison-value tnum">${actual > 0 ? `${diff >= 0 ? '+' : ''}${money(diff)}` : '—'}</span></div>
       <div class="pay-comparison-item"><span class="pay-comparison-label">Actual effective rate</span><span class="pay-comparison-value tnum">${actualRate > 0 ? `${money(actualRate)}/hr` : '—'}</span></div>
     </div>`;
+}
+
+// The Rate section (weekend adjustment + rate table) starts folded; the
+// arrow opens it. Session-only, kept per form (new record / each edit).
+let rateSectionOpen = false;
+let rateSectionFor = null;
+
+function rateSummaryText(b) {
+  return b ? `${money(b.effectiveRate)}/hr` : '';
+}
+
+function setRateSectionOpen(open) {
+  rateSectionOpen = open;
+  const fieldset = document.getElementById('rate-fieldset');
+  const body = document.getElementById('rate-collapse');
+  document.getElementById('btn-rate-toggle')?.setAttribute('aria-expanded', String(open));
+  fieldset?.classList.toggle('is-open', open);
+  if (body) body.inert = !open;
 }
 
 /** The pay inputs that differ by mode — rendered on their own so a NEW
@@ -1666,12 +1732,16 @@ function renderForm() {
     formOverrideRule = { type: 'percent', value: 0 };
   }
   formAdditionalOverrideMode = editingRecord?.additionalRuleAtEntry?.type === 'none' ? 'none' : 'default';
+  if (rateSectionFor !== (state.editingId || 'new')) {
+    rateSectionFor = state.editingId || 'new';
+    rateSectionOpen = formOverrideMode !== 'default';
+  }
   if (formOvertimeFor !== (state.editingId || 'new')) {
     formOvertimeFor = state.editingId || 'new';
     formOvertimeRate = null;
   }
 
-  const currentJobId = editingRecord ? editingRecord.jobId || '' : '';
+  const currentJobId = editingRecord ? editingRecord.jobId || '' : jobs.defaultJobIdForNewRecord(state.settings.jobs);
   const job = currentJobId ? jobs.findJob(state.settings.jobs, currentJobId) : null;
   const jobOptions = jobs.jobsForSelect(state.settings.jobs, currentJobId);
   const payMode = payModeForForm(editingRecord, job);
@@ -1797,8 +1867,14 @@ function renderForm() {
           </div>
         </fieldset>
 
-        <fieldset class="field-group ${job && !calc.isFixedPayMode(payMode) ? '' : 'is-hidden'}" id="rate-fieldset">
-          <legend>Rate</legend>
+        <fieldset class="field-group rate-fieldset ${rateSectionOpen ? 'is-open' : ''} ${job && !calc.isFixedPayMode(payMode) ? '' : 'is-hidden'}" id="rate-fieldset">
+          <legend class="visually-hidden">Rate</legend>
+          <button type="button" class="collapse-toggle" id="btn-rate-toggle" aria-expanded="${rateSectionOpen}" aria-controls="rate-collapse">
+            <span class="collapse-title">Rate &amp; weekend adjustment</span>
+            <span class="collapse-summary tnum" id="rate-summary">${esc(rateSummaryText(breakdown))}</span>
+            <span class="collapse-chevron" aria-hidden="true">${icon('arrowRight', 'icon-sm')}</span>
+          </button>
+          <div class="collapse-body" id="rate-collapse" ${rateSectionOpen ? '' : 'inert'}><div class="collapse-inner">
           <div class="field">
             <label id="override-label">Weekend adjustment</label>
             <div class="override-row" role="radiogroup" aria-labelledby="override-label">
@@ -1818,6 +1894,7 @@ function renderForm() {
             </div>
           </div>
           <div id="rate-panel-root">${renderRatePanelBody(job, breakdown, payMode)}</div>
+          </div></div>
         </fieldset>
 
         <fieldset class="field-group" id="pay-fieldset" data-pay-mode="${payMode}">
@@ -2396,7 +2473,8 @@ const LEGAL_LINKS = {
   privacy: 'https://www.simplymadestudio.net/privacy#workroaster',
   terms: 'https://www.simplymadestudio.net/terms#workroaster',
   studio: 'https://www.simplymadestudio.net/',
-  // One public contact address for the whole app (the same one Feedback uses).
+  // The studio's contact address (the same one Feedback uses). The app never
+  // shows the address itself: links read "Contact Simply Made Studio".
   contact: FEEDBACK_EMAIL,
 };
 
@@ -2834,7 +2912,7 @@ function legalTab() {
       <small class="field-help">
         <a href="${LEGAL_LINKS.privacy}" target="_blank" rel="noopener">Privacy Policy</a> ·
         <a href="${LEGAL_LINKS.terms}" target="_blank" rel="noopener">Terms of Use</a> ·
-        <a href="mailto:${LEGAL_LINKS.contact}">${LEGAL_LINKS.contact}</a>
+        <a href="mailto:${LEGAL_LINKS.contact}">Contact us</a>
       </small>
     </div>
     <div class="field">
@@ -2858,7 +2936,7 @@ function feedbackTab() {
     <div class="field">
       <label for="feedback-message">Tell us what you think</label>
       <textarea id="feedback-message" rows="5" maxlength="${FEEDBACK_MAX_LENGTH}" placeholder="What's working well? What would make WorkRoaster better for you?">${esc(feedbackDraft)}</textarea>
-      <small class="field-help" id="feedback-help"><b>Send feedback</b> opens your email app with this message to <a href="mailto:${FEEDBACK_EMAIL}">${FEEDBACK_EMAIL}</a>. Nothing is sent until you press Send there — WorkRoaster itself never sends anything, and your records are never attached.</small>
+      <small class="field-help" id="feedback-help"><b>Send feedback</b> opens your email app with this message to Simply Made Studio, ready to send. Nothing is sent until you press Send there — WorkRoaster itself never sends anything, and your records are never attached.</small>
     </div>
     <label class="checkbox-field feedback-device" for="feedback-device">
       <input type="checkbox" id="feedback-device" ${feedbackIncludeDevice ? 'checked' : ''}>
@@ -2866,7 +2944,6 @@ function feedbackTab() {
     </label>
     <div class="feedback-actions">
       <button class="btn primary" id="btn-feedback-submit" type="button">${icon('arrowRight', 'icon-sm')}Send feedback</button>
-      <button class="btn secondary" id="btn-feedback-copy" type="button">Copy message</button>
       ${
         feedbackStatus && feedbackStatus.ok === false
           ? `<p class="feedback-status is-error" role="status">${icon('close', 'icon-sm')}${esc(feedbackStatus.error)}</p>`
@@ -2874,7 +2951,7 @@ function feedbackTab() {
       }
       ${
         feedbackStatus && feedbackStatus.ok === true
-          ? `<p class="feedback-status is-success" role="status">${icon('check', 'icon-sm')}Your email app should now be open with the message ready — press Send there. No email app? Use <b>Copy message</b> and email it to ${FEEDBACK_EMAIL}.</p>`
+          ? `<p class="feedback-status is-success" role="status">${icon('check', 'icon-sm')}Your email app should now be open with the message ready — press Send there.</p>`
           : ''
       }
     </div>`;
@@ -3320,28 +3397,35 @@ ${(() => {
       <label for="s-theme">Light or dark</label>
       ${themedSelect('s-theme', THEME_MODE_CHOICES, state.settings.theme || 'system', 'light or dark')}
       <small class="field-help">"Match system" follows your device's light/dark setting automatically.</small>
+    </div>
+    <div class="field">
+      <label class="checkbox-field" for="s-show-calculator">
+        <input type="checkbox" id="s-show-calculator" ${state.settings.showCalculator === false ? '' : 'checked'} aria-describedby="s-show-calculator-help">
+        <span>Show the calculator on the home page</span>
+      </label>
+      <p class="field-help" id="s-show-calculator-help">Turn it off for a shorter home page. Nothing is lost; turn it back on any time.</p>
     </div>`;
 
+  const globalMode = globalPayMode();
+  const wfOption = (value, title, desc) => `
+        <label class="mode-option ${globalMode === value ? 'is-selected' : ''}">
+          <input type="radio" name="pay-calc-mode" value="${value}" ${globalMode === value ? 'checked' : ''}>
+          <span class="mode-option-body">
+            <span class="mode-option-title">${title}</span>
+            <span class="mode-option-desc">${desc}</span>
+          </span>
+        </label>`;
   const workflowTab = `
-    <div class="field">
+    <div class="field workflow-pay-method" id="workflow-pay-method" data-pay-mode="${globalMode}">
       <label id="pay-mode-label">Pay calculation for records without a job</label>
       <p class="field-help" style="margin:0 0 10px">Each job has its own calculation mode (Settings → Jobs). This one applies to records saved with <strong>no job</strong>, and is the starting choice for new jobs. It never recalculates a record you've already saved.</p>
       <div class="mode-options" role="radiogroup" aria-labelledby="pay-mode-label">
-        <label class="mode-option ${state.settings.payCalculationMode === 'payment' ? 'is-selected' : ''}">
-          <input type="radio" name="pay-calc-mode" value="payment" ${state.settings.payCalculationMode === 'payment' ? 'checked' : ''}>
-          <span class="mode-option-body">
-            <span class="mode-option-title">Payment amount</span>
-            <span class="mode-option-desc">I enter the final amount I receive, and WorkRoaster calculates my hourly rate.</span>
-          </span>
-        </label>
-        <label class="mode-option ${state.settings.payCalculationMode === 'hourlyRate' ? 'is-selected' : ''}">
-          <input type="radio" name="pay-calc-mode" value="hourlyRate" ${state.settings.payCalculationMode === 'hourlyRate' ? 'checked' : ''}>
-          <span class="mode-option-body">
-            <span class="mode-option-title">Hourly rate</span>
-            <span class="mode-option-desc">I enter my hourly rate, and WorkRoaster calculates the payment from my working time.</span>
-          </span>
-        </label>
+        ${wfOption('payment', 'Payment amount', 'I enter the final amount I receive, and WorkRoaster calculates my hourly rate.')}
+        ${wfOption('hourlyRate', 'Hourly rate', 'I enter my hourly rate, and WorkRoaster calculates the payment from my working time.')}
+        ${wfOption('monthlyFixed', 'Monthly fixed pay', 'A monthly salary on a regular schedule. Each working day carries its share, and new records start with your standard hours.')}
+        ${wfOption('yearlyFixed', 'Yearly fixed pay', 'An annual salary on a regular schedule. Each working day carries its share, and new records start with your standard hours.')}
       </div>
+      <div class="job-mode-section job-fixed-fields workflow-fixed-fields" data-modes="monthlyFixed yearlyFixed" id="workflow-fixed-fields">${jobFixedPayFields('s-fx', state.settings.fixedPay)}</div>
     </div>
     <div class="field">
       <label class="checkbox-field" for="s-end-time-mode">
@@ -3767,7 +3851,9 @@ function initCanvasMotion() {
   update();
 }
 
+let renderCount = 0;
 function render() {
+  renderCount += 1;
   // A full render rebuilds the record form, so no option popover survives it.
   optionPickerOpenId = null;
   // An open time picker is reopened after an unrelated render (a toast
@@ -3829,7 +3915,7 @@ function render() {
           ${renderForm()}
           <div class="workspace-side">
             ${renderCalendar()}
-            ${renderCalculator()}
+            ${state.settings.showCalculator === false ? '' : renderCalculator()}
           </div>
         </div>
         ${renderRecords(cycles)}
@@ -3857,6 +3943,14 @@ function render() {
   refreshCalendar();
   positionRailIndicator(true);
   initialRender = false;
+  // A new record whose job (or, with no job, Settings → Workflow) is paid a
+  // fixed salary starts from the standard hours. Not the person's edit, so
+  // it doesn't count as unsaved input; their own draft is put back on top.
+  if (!state.editingId && document.getElementById('record-form')) {
+    applyFixedScheduleToForm(selectedFormJob());
+    dirtyFieldIds.clear();
+    formDirty = false;
+  }
   restoreFormDraft(formDraft);
   restoreNotesDraft(notesDraft);
   restoreFocusAfterRender(previousModal, focusedId);
@@ -4148,8 +4242,15 @@ function isFixedPayForm() {
 function formFixedPayContext() {
   if (!isFixedPayForm()) return null;
   const job = selectedFormJob();
-  if (!job) return null;
   const editing = state.editingId ? state.records.find((r) => r.id === state.editingId) : null;
+  if (!job) {
+    // No job: the salary set in Settings → Workflow (records without a job).
+    if (editing && editing.fixedPayAtEntry && !editing.jobId) {
+      return { jobId: '', mode: editing.fixedPayAtEntry.mode, config: calc.normalizeFixedPay(editing.fixedPayAtEntry) };
+    }
+    const mode = globalPayMode();
+    return calc.isFixedPayMode(mode) ? { jobId: '', mode, config: calc.normalizeFixedPay(state.settings.fixedPay) } : null;
+  }
   if (editing && editing.fixedPayAtEntry && editing.jobId === job.id) {
     return { jobId: job.id, mode: editing.fixedPayAtEntry.mode, config: calc.normalizeFixedPay(editing.fixedPayAtEntry) };
   }
@@ -4165,7 +4266,7 @@ function formFixedPayContext() {
  *  job and date already carries it (split shifts share one day's salary). */
 function fixedShareForForm(ctx, dateVal) {
   const day = calc.fixedPayDayShare(ctx.mode, ctx.config, dateVal);
-  const alreadyCounted = state.records.some((r) => r.id !== state.editingId && r.jobId === ctx.jobId && r.date === dateVal && r.fixedPayAtEntry && r.fixedPayAtEntry.counted);
+  const alreadyCounted = state.records.some((r) => r.id !== state.editingId && (r.jobId || '') === ctx.jobId && r.date === dateVal && r.fixedPayAtEntry && r.fixedPayAtEntry.counted);
   const reason = !day.scheduledDay ? 'unscheduled' : alreadyCounted ? 'already-counted' : 'scheduled';
   return { ...day, counted: reason === 'scheduled', reason };
 }
@@ -4201,7 +4302,7 @@ function updateFixedPayPanel() {
   // Month-to-date for this job (other saved records + this form), purely
   // analytical: salary shares ÷ tracked hours.
   const monthKey = dateVal.slice(0, 7);
-  const others = state.records.filter((r) => r.id !== state.editingId && r.jobId === ctx.jobId && (r.date || '').slice(0, 7) === monthKey);
+  const others = state.records.filter((r) => r.id !== state.editingId && (r.jobId || '') === ctx.jobId && (r.date || '').slice(0, 7) === monthKey);
   const monthMins = calc.totalMinutes(others) + mins;
   const monthPay = calc.totalPay(others) + carried;
   const monthRate = calc.hourlyRate(monthPay, monthMins);
@@ -4217,8 +4318,12 @@ function updateFixedPayPanel() {
  *  a longer or shorter day is simply changed on this record. Editing an
  *  existing record never overwrites what it already has. */
 function applyFixedScheduleToForm(job) {
-  if (state.editingId || !job || !calc.isFixedPayMode(jobPayMode(job))) return;
-  const fp = calc.normalizeFixedPay(job.fixedPay);
+  if (state.editingId) return;
+  let source = null;
+  if (job) source = calc.isFixedPayMode(jobPayMode(job)) ? job.fixedPay : null;
+  else source = calc.isFixedPayMode(globalPayMode()) ? state.settings.fixedPay : null;
+  if (!source) return;
+  const fp = calc.normalizeFixedPay(source);
   const setValue = (id, value) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -4310,6 +4415,8 @@ function updateJobAwareCalc() {
   if (subtitle) subtitle.textContent = jobSubtitle(job);
 
   const ot = updateOvertimeBox(job, breakdown);
+  const rateSummary = document.getElementById('rate-summary');
+  if (rateSummary) rateSummary.textContent = rateSummaryText(breakdown);
   const panelRoot = document.getElementById('rate-panel-root');
   if (panelRoot) panelRoot.innerHTML = renderRatePanelBody(job, breakdown, currentFormPayMode(), ot);
 
@@ -4326,12 +4433,13 @@ function updateJobAwareCalc() {
 }
 
 function wireOverrideControls() {
+  document.getElementById('btn-rate-toggle')?.addEventListener('click', () => setRateSectionOpen(!rateSectionOpen));
   document.querySelectorAll('.override-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       formOverrideMode = chip.dataset.overrideMode;
       document.querySelectorAll('.override-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
       const customFields = document.getElementById('override-custom-fields');
-      if (customFields) customFields.style.display = formOverrideMode === 'custom' ? '' : 'none';
+      if (customFields) revealToggle(customFields, formOverrideMode === 'custom', (on) => { customFields.style.display = on ? '' : 'none'; });
       updateJobAwareCalc();
     });
   });
@@ -5058,6 +5166,12 @@ function submitForm(event, ratesConfirmed = false) {
     const errorEl = document.getElementById('form-error');
     if (errorEl) errorEl.textContent = state.formError;
     document.getElementById('btn-job-picker')?.focus();
+    return;
+  }
+  if (fixedCtx && !fixedCtx.jobId && !(fixedCtx.config.amount > 0) && !state.editingId) {
+    state.formError = 'Set your salary for records without a job in Settings → Workflow, or choose a job.';
+    const errorEl = document.getElementById('form-error');
+    if (errorEl) errorEl.textContent = state.formError;
     return;
   }
   // Daily overtime: the extra time needs its own rate before saving.
@@ -5787,28 +5901,6 @@ function handleFeedbackSubmit() {
   render();
 }
 
-async function copyFeedback() {
-  const draft = feedbackDraft.trim();
-  if (!draft) {
-    feedbackStatus = { ok: false, error: 'Please write a message before copying it.' };
-    return render();
-  }
-  const device = feedbackDevice();
-  const text = `To: ${FEEDBACK_EMAIL}\nSubject: WorkRoaster feedback\n\n${draft}${device ? `\n\n${device}` : ''}`;
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast(`Copied — paste it into an email to ${FEEDBACK_EMAIL}.`);
-  } catch {
-    // No clipboard permission (older browsers, some in-app webviews): select
-    // the text so a long-press / Ctrl+C copies it.
-    feedbackStatus = { ok: false, error: `Copying isn't allowed here, so the message is selected — copy it and email it to ${FEEDBACK_EMAIL}.` };
-    render();
-    const area = document.getElementById('feedback-message');
-    area?.focus();
-    area?.select();
-  }
-}
-
 function requestCycleExport(format, cycleKey) {
   const cycle = calc.groupByCycle(state.records, state.settings.payCycleLengthDays, state.settings.payCycleAnchor).find((c) => c.key === cycleKey);
   if (!cycle) return;
@@ -5970,7 +6062,15 @@ function closeModal() {
   state.modal = null;
   state.exportRequest = null;
   if (timePickerOpen) closeTimePicker();
-  render();
+  // A short sink-and-fade before the dialog leaves the page. The state is
+  // already closed, so anything that renders meanwhile (reopening it, say)
+  // simply wins and the delayed render is skipped.
+  const backdrop = document.getElementById('modal-backdrop');
+  if (!backdrop || motionReduced()) return render();
+  backdrop.classList.add('is-closing');
+  backdrop.inert = true;
+  const at = renderCount;
+  setTimeout(() => { if (renderCount === at) render(); }, 170);
 }
 
 /**
@@ -6113,7 +6213,6 @@ function wireSettingsContentEvents() {
     }
   });
   document.getElementById('btn-feedback-submit')?.addEventListener('click', () => handleFeedbackSubmit());
-  document.getElementById('btn-feedback-copy')?.addEventListener('click', () => copyFeedback());
   document.getElementById('feedback-device')?.addEventListener('change', (e) => { feedbackIncludeDevice = e.target.checked; });
   document.getElementById('add-option-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -6139,7 +6238,7 @@ function wireSettingsContentEvents() {
   document.querySelectorAll('[data-ot-toggle]').forEach((box) =>
     box.addEventListener('change', () => {
       const limit = document.getElementById(`${box.dataset.otToggle}-limit`);
-      if (limit) limit.hidden = !box.checked;
+      if (limit) revealToggle(limit, box.checked, (on) => { limit.hidden = !on; });
       if (box.checked) document.getElementById(`${box.dataset.otToggle}-h`)?.focus();
     })
   );
@@ -6171,8 +6270,8 @@ function wireSettingsContentEvents() {
     const value = e.target.value;
     const other = document.getElementById('s-currency-other-field');
     const customField = document.getElementById('s-currency-custom-field');
-    if (other) other.hidden = value !== '__other';
-    if (customField) customField.hidden = value !== '__custom';
+    if (other && other.hidden !== (value !== '__other')) revealToggle(other, value === '__other', (on) => { other.hidden = !on; });
+    if (customField && customField.hidden !== (value !== '__custom')) revealToggle(customField, value === '__custom', (on) => { customField.hidden = !on; });
     if (value === '__other') { document.getElementById('s-currency')?.focus(); return; }
     if (value === '__custom') {
       const symbolInput = document.getElementById('s-currency-symbol');
@@ -6250,7 +6349,7 @@ function wireSettingsContentEvents() {
   vibrationOn?.addEventListener('change', () => {
     setVibration({ enabled: vibrationOn.checked }, { preview: true });
     const strengths = document.getElementById('s-vibration-strengths');
-    if (strengths) strengths.hidden = !vibrationOn.checked;
+    if (strengths) revealToggle(strengths, vibrationOn.checked, (on) => { strengths.hidden = !on; });
   });
   document.querySelectorAll('input[name="s-vibration-strength"]').forEach((radio) =>
     radio.addEventListener('change', () => {
@@ -6289,7 +6388,7 @@ function wireSettingsContentEvents() {
   document.querySelectorAll('input[name="pay-calc-mode"]').forEach((input) =>
     input.addEventListener('change', (e) => {
       if (!e.target.checked) return;
-      const mode = e.target.value === 'hourlyRate' ? 'hourlyRate' : 'payment';
+      const mode = calc.normalizePayMode(e.target.value);
       // Changing this setting only affects how the NEXT record is
       // entered/saved (see payModeForForm) — it deliberately does not
       // touch state.records, so no existing paymentAmount is recalculated.
@@ -6298,6 +6397,22 @@ function wireSettingsContentEvents() {
       render();
     })
   );
+  document.getElementById('s-show-calculator')?.addEventListener('change', (e) => {
+    state.settings = { ...state.settings, showCalculator: e.target.checked };
+    persist();
+    render();
+  });
+  // Salary + schedule for records without a job (Settings → Workflow, fixed
+  // pay). Saved as it's typed, without a redraw, so focus stays put.
+  const wfFixed = document.getElementById('workflow-fixed-fields');
+  if (wfFixed) {
+    const saveFixed = () => {
+      state.settings = { ...state.settings, fixedPay: readFixedPayFromForm(wfFixed, 's-fx') };
+      persist();
+    };
+    wfFixed.addEventListener('input', saveFixed);
+    wfFixed.addEventListener('change', saveFixed);
+  }
   const saveTax = (patch) => {
     const t = normalizeTaxSettings(state.settings.tax);
     state.settings = { ...state.settings, tax: normalizeTaxSettings({ ...t, ...patch, options: { ...t.options, ...(patch.options || {}) } }) };
@@ -6356,8 +6471,9 @@ function wireRecordControls(scope) {
       const wrap = b.closest('.rate-breakdown');
       const detail = wrap?.querySelector('.rate-breakdown-detail');
       if (!wrap || !detail) return;
-      const opening = detail.classList.toggle('is-hidden') === false;
+      const opening = detail.classList.contains('is-hidden');
       wrap.classList.toggle('is-open', opening);
+      revealToggle(detail, opening, (on) => detail.classList.toggle('is-hidden', !on));
     })
   );
   scope.querySelectorAll('[data-job-export]').forEach((b) =>
@@ -6385,8 +6501,9 @@ function wireEvents() {
   document.getElementById('btn-guide')?.addEventListener('click', () => {
     guideQuery = '';
     state.modal = 'guide';
+    // The search box is there when wanted, but isn't focused on opening
+    // (focus goes to the current section's tab, so no keyboard pops up).
     render();
-    document.getElementById('guide-search')?.focus({ preventScroll: true });
   });
   wireGuideEvents();
   wireSettingsModalEvents();

@@ -68,21 +68,21 @@ jobs:
             echo "::error::package.json version must look like 1.2.3 (got $VERSION)."
             exit 1
           fi
-          IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
-          if [ "$MINOR" -gt 99 ] || [ "$PATCH" -gt 99 ]; then
-            echo "::error::Minor and patch numbers must be 0-99."
+          CODE="$(node -p "require('./package.json').androidVersionCode")"
+          if ! echo "$CODE" | grep -Eq '^[1-9][0-9]*$'; then
+            echo "::error::package.json androidVersionCode must be a whole number from 1 (got $CODE)."
             exit 1
           fi
+          # The Play version code is a plain counter in package.json. It stays
+          # the same until a build is uploaded to Play, then goes up by one.
+          echo "code=${CODE}" >> "$GITHUB_OUTPUT"
           if [ "$IS_RELEASE" = "true" ]; then
             if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
               echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${VERSION}. Tag v${VERSION}, or update package.json first."
               exit 1
             fi
-            # 0.0.1 → 1, 1.2.3 → 10203. Always grows with the version, as Play requires.
-            echo "code=$((MAJOR * 10000 + MINOR * 100 + PATCH))" >> "$GITHUB_OUTPUT"
             echo "name=${VERSION}" >> "$GITHUB_OUTPUT"
           else
-            echo "code=$((MAJOR * 10000 + MINOR * 100 + PATCH))" >> "$GITHUB_OUTPUT"
             echo "name=${VERSION}-debug.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
           fi
 

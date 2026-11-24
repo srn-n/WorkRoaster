@@ -2,6 +2,19 @@
 
 All notable changes to WorkRoaster are listed here.
 
+## 1.0.0 — 2026-11-24
+
+The first Google Play release.
+
+- **One job? It's picked for you:** with exactly one job, every new record starts with it. Choose *No job* (or add another job) when you need something else.
+- **Salaried work without a job:** Settings → Workflow now offers the same four ways to be paid as Add job: payment amount, hourly rate, monthly fixed pay and yearly fixed pay. For a salary, set the amount and your usual days and hours there.
+- **Tidier record form:** the Rate & weekend adjustment section starts folded, showing the effective rate. Tap the arrow to open it.
+- **Calculator on or off:** Settings → Appearance → Show the calculator on the home page.
+- **Smoother opening and closing:** dialogs, extra fields and rate breakdowns now animate in and out (still off with reduced motion).
+- **No surprise keyboard:** opening the Guide or Notes no longer jumps into the search or note box.
+- **Feedback** still opens your email app with the message ready, addressed to Simply Made Studio. The *Copy message* button is gone.
+- **Android app:** the strip behind the status bar matches the theme you're using instead of a dark band, and clocking in no longer opens Android's "Alarms and reminders" page (the 12-hour reminder doesn't need exact timing).
+
 ## 0.0.3 — 2026-11-21
 
 - **Overtime after a daily limit:** a job paid by the hour can count time over a daily limit (for example 8 hours, your workplace's rule) as overtime — turn it on when adding a job or by editing one. When a shift goes over, WorkRoaster asks for the overtime rate for the extra time and adds it to the pay (8h × $30 + 2h × $45 = $330). The rate is remembered for next time, and old records never change.

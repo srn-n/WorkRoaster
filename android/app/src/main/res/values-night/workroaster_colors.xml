@@ -5,4 +5,7 @@
     <color name="wr_dialog_background">#22201D</color>
     <color name="wr_text_primary">#F2F0EA</color>
     <color name="wr_text_secondary">#A3A6AB</color>
+    <!-- Page colour (classic theme): the window and system bars until the
+         page sets the colour of the theme actually in use (BarsPlugin). -->
+    <color name="wr_page_background">#171614</color>
 </resources>

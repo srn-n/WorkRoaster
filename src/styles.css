@@ -3313,3 +3313,58 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .notif-card p strong { color: var(--text-primary); }
 .notif-card-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .notif-diagnostics { opacity: 0.8; font-size: 11px; }
+
+/* ------------------------------------------------------------------ */
+/* Open / close motion for blocks that appear and disappear            */
+/* (app.js#revealToggle). Off when motion is reduced or minimal.       */
+/* ------------------------------------------------------------------ */
+@keyframes wr-reveal-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+@keyframes wr-reveal-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-5px); } }
+.wr-reveal-in { animation: wr-reveal-in var(--motion-standard, 200ms) var(--ease-standard, ease) both; }
+.wr-reveal-out { animation: wr-reveal-out 150ms var(--ease-standard, ease) both; pointer-events: none; }
+
+/* Dialogs close the way they open: a quick sink and fade. */
+@keyframes backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes modal-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(0.985); } }
+.modal-backdrop.is-closing { animation: backdrop-out 170ms var(--ease-standard, ease) both; pointer-events: none; }
+.modal-backdrop.is-closing .modal { animation: modal-out 170ms var(--ease-standard, ease) both; }
+@media (max-width: 560px) {
+  @keyframes sheet-out { from { transform: none; } to { transform: translateY(32px); opacity: 0.4; } }
+  .modal-backdrop.is-closing .modal { animation-name: sheet-out; }
+}
+
+/* Record form: the Rate section (weekend adjustment + rate table) is folded
+   by default; the arrow on the right opens it. */
+.rate-fieldset .collapse-toggle {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 44px; padding: 0 0 8px; margin: 0;
+  border: 0; border-bottom: 1px solid var(--border-hairline); background: transparent; color: var(--text-muted);
+  font: inherit; text-align: left; cursor: pointer;
+}
+/* Same look as the other section headings (Time, Pay…). */
+.rate-fieldset .collapse-title { font: var(--text-label); text-transform: uppercase; letter-spacing: 0.08em; flex: 1 1 auto; min-width: 0; }
+.rate-fieldset .collapse-toggle:hover .collapse-title { color: var(--text-primary); }
+.rate-fieldset .collapse-summary { color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.rate-fieldset .collapse-chevron {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; flex: none; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary);
+  transition: transform var(--motion-standard, 200ms) var(--ease-standard, ease), background-color var(--dur-micro, 120ms) ease;
+}
+.rate-fieldset .collapse-toggle:hover .collapse-chevron { background: var(--surface-2, var(--surface-1)); color: var(--text-primary); }
+.rate-fieldset .collapse-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rate-fieldset.is-open .collapse-chevron { transform: rotate(90deg); }
+.rate-fieldset .collapse-body {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows var(--motion-standard, 220ms) var(--ease-standard, ease), opacity var(--motion-standard, 220ms) var(--ease-standard, ease);
+}
+.rate-fieldset.is-open .collapse-body { grid-template-rows: 1fr; opacity: 1; }
+.rate-fieldset .collapse-inner { overflow: hidden; min-height: 0; }
+.rate-fieldset.is-open .collapse-inner { padding-top: 12px; }
+.notes-title:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-reveal-in, .wr-reveal-out, .modal-backdrop.is-closing, .modal-backdrop.is-closing .modal { animation: none; }
+  .rate-fieldset .collapse-body, .rate-fieldset .collapse-chevron { transition: none; }
+}
+:root[data-motion="minimal"] .rate-fieldset .collapse-body { transition: none; }

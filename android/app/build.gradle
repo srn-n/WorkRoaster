@@ -7,11 +7,12 @@ android {
         applicationId "com.simplymadestudio.workroaster"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // The version lives in package.json (one number for the website and
-        // the app). The workflow passes the Play version code from the tag:
-        //   ./gradlew bundleRelease -PversionCode=1 -PversionName=0.0.1
-        def packageVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version as String
-        versionCode((project.findProperty('versionCode') ?: '1') as int)
+        // The version lives in package.json: "version" (one number for the
+        // website and the app) and "androidVersionCode" (the Play version
+        // code, a plain counter raised by one only after a Play upload).
+        def packageJson = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
+        def packageVersion = packageJson.version as String
+        versionCode((project.findProperty('versionCode') ?: packageJson.androidVersionCode) as int)
         versionName((project.findProperty('versionName') ?: packageVersion) as String)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

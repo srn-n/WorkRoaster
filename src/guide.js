@@ -268,7 +268,7 @@ export const GUIDE_SECTIONS = [
       {
         title: 'Which mode a record uses',
         keywords: 'mode global setting no job workflow',
-        body: `<p>A record with a job uses that job's mode. A record with <em>No job</em> uses <strong>Settings → Workflow → Pay calculation for records without a job</strong>. Salaried records always belong to their job. Every record shows its mode as a tag (<em>Hourly</em>, <em>Actual payment</em>, <em>Monthly fixed pay</em> or <em>Yearly fixed pay</em>).</p>`,
+        body: `<p>A record with a job uses that job's mode. A record with <em>No job</em> uses <strong>Settings → Workflow → Pay calculation for records without a job</strong>: payment amount, hourly rate, or a monthly or yearly salary (set the salary and usual hours there). If you have only one job, new records start with it; pick <em>No job</em> for anything else. Every record shows its mode as a tag (<em>Hourly</em>, <em>Actual payment</em>, <em>Monthly fixed pay</em> or <em>Yearly fixed pay</em>).</p>`,
       },
       {
         title: 'Historical rates stay unless you choose',
@@ -345,8 +345,8 @@ export const GUIDE_SECTIONS = [
     topics: [
       {
         title: 'What it does',
-        keywords: 'calculator sums add subtract multiply divide percent',
-        body: `<p>The calculator under the Work calendar handles <strong>+ − × ÷</strong>, <strong>%</strong>, decimals, <strong>C</strong> (clear) and <strong>⌫</strong> (backspace). For example, 30 × 7.5 = 225 checks a shift's pay. It's separate from your records: nothing you calculate is saved or changes any record, job or setting, and it resets when the page reloads.</p>`,
+        keywords: 'calculator sums add subtract multiply divide percent hide show turn off',
+        body: `<p>The calculator under the Work calendar handles <strong>+ − × ÷</strong>, <strong>%</strong>, decimals, <strong>C</strong> (clear) and <strong>⌫</strong> (backspace). For example, 30 × 7.5 = 225 checks a shift's pay. It's separate from your records: nothing you calculate is saved or changes any record, job or setting, and it resets when the page reloads. Don't need it? Turn it off in <strong>Settings → Appearance → Show the calculator on the home page</strong>.</p>`,
       },
       {
         title: 'How it calculates',

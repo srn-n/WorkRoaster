@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SaveFilePlugin.class);
         registerPlugin(VibratePlugin.class);
         registerPlugin(ClockPlugin.class);
+        registerPlugin(BarsPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Defence in depth. Capacitor serves two internal routes to the page:

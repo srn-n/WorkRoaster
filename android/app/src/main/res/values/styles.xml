@@ -13,6 +13,10 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- No dark strip behind the status bar before the page loads. -->
+        <item name="android:windowBackground">@color/wr_page_background</item>
+        <item name="android:statusBarColor">@color/wr_page_background</item>
+        <item name="android:navigationBarColor">@color/wr_page_background</item>
         <!-- Android's own dialogs opened by the WebView (date/time pickers,
              dropdown lists) and by Capacitor (confirm/alert) use WorkRoaster's
              colours instead of the default teal/pink, in light and dark. -->

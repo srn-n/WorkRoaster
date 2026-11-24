@@ -14,7 +14,7 @@ GitHub Actions does all of this (`.github/workflows/build-android-apk.yml`):
 | You push… | You get (Actions → the run → Artifacts) |
 |---|---|
 | a commit to `main` | `WorkRoaster-debug-APK`: install on your own phone to test |
-| a tag like `v0.0.1` | `WorkRoaster-0.0.1-release`: `app-release.aab` (for Play), the APK, `apksigner.jar` and `SHA256SUMS.txt` |
+| a tag like `v1.0.0` | `WorkRoaster-1.0.0-release`: `app-release.aab` (for Play), the APK, `apksigner.jar` and `SHA256SUMS.txt` |
 
 Every build runs the unit tests first, and checks the finished APK has no
 `INTERNET` permission and isn't debuggable. A failed check stops the build.
@@ -79,18 +79,22 @@ first**, uninstall the debug app, then install from Play and restore.
 
 ## Each release
 
-1. Set the version in `package.json` (`"version": "0.0.1"` for the first one;
-   `npm version 0.0.2 --no-git-tag-version` later), commit and push. It is the
-   one version for the website and the app, and shows in Settings → Privacy &
-   terms. Go higher every time (`0.0.2` for fixes, `0.1.0` for features):
-   Play rejects a version code it has already seen. The workflow turns `1.2.3`
-   into version code `10203` (so `0.0.1` is `1`).
+1. The version lives in `package.json`: `"version"` (shown in Settings →
+   Privacy & terms, one number for the website and the app) and
+   `"androidVersionCode"` (the Play version code, a plain counter).
+   **Until the first Play release, both stay at `1.0.0` and `1`.** Rebuilds
+   before then keep the same numbers. After each build that is uploaded to
+   Play, raise them for the next one (`1.0.1` and `2`, and so on): Play
+   rejects a version code it has already seen.
 2. Tag that exact version and push the tag:
 
    ```bash
-   git tag v0.0.1
-   git push origin v0.0.1
+   git tag v1.0.0
+   git push origin v1.0.0
    ```
+
+   To rebuild the same unpublished version later, move the tag:
+   `git tag -f v1.0.0 && git push -f origin v1.0.0`.
 
    A tag that doesn't match `package.json` stops the build with a clear message.
 3. Download the `WorkRoaster-<version>-release` artifact and check it:

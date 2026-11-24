@@ -459,8 +459,11 @@ times were actually entered.
 Migration: none needed. Existing jobs gain a default `fixedPay` block
 (ignored unless the job is switched to a fixed-pay mode); existing
 records have no `fixedPayAtEntry` and behave exactly as before.
-`settings.payCalculationMode` (records without a job) still only accepts
-`"payment"` / `"hourlyRate"` — a salaried record always has a job.
+`settings.payCalculationMode` (records without a job) also accepts
+`"monthlyFixed"` / `"yearlyFixed"` (since 1.0.0): the salary and schedule
+then come from `settings.fixedPay` (same shape as a job's `fixedPay`), and
+the record is saved with no `jobId` and its own `fixedPayAtEntry`. One
+day's share is carried by one no-job record per date, like a job's.
 
 **Pre-Jobs records** (or any record saved with "No job" selected) simply
 never get any of these fields — `recordJobName()` in `app.js` falls back
@@ -477,7 +480,9 @@ direct-payment workflow changes when no job is selected.
   "theme": "system",            // "system" | "light" | "dark"
   "payCycleLengthDays": 14,     // 7 | 14 | 30 | 365 — see "Pay cycles (automatic)" above
   "payCycleAnchor": "1970-01-12", // YYYY-MM-DD any day a cycle starts on — see "Pay cycle start"
-  "payCalculationMode": "payment", // "payment" | "hourlyRate" — see "Pay calculation mode" above
+  "payCalculationMode": "payment", // "payment" | "hourlyRate" | "monthlyFixed" | "yearlyFixed" — records without a job
+  "fixedPay": { "amount": 0, "workingDays": [1,2,3,4,5], "start": "09:00", "end": "17:00", "breakMinutes": 30 }, // salary for records without a job (fixed modes)
+  "showCalculator": true,       // Settings → Appearance: the calculator card on the home page
   "calculateDurationFromEndTime": false, // see "Ending time (optional)" above
   "dayTypes": [
     { "id": "day", "label": "Day", "archived": false }

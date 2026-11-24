@@ -16,6 +16,8 @@ const Vibrate = registerPlugin('Vibrate');
 // App-local plugin (android/.../ClockPlugin.java): the "Clocked in"
 // notification and the two home-screen widgets.
 const Clock = registerPlugin('Clock');
+// android/.../BarsPlugin.java: paints the system bars in the page colour.
+const Bars = registerPlugin('Bars');
 
 /** Tell Android the active profile's clock (0 = not clocked in). */
 export function clockSync(startedAt, profileId) {
@@ -115,9 +117,14 @@ export function leaveApp() {
   App.minimizeApp().catch(() => {});
 }
 
-/** Status / navigation bar icons: light icons on a dark page, dark on light. */
-export function setBarsForDarkPage(isDark) {
-  SystemBars.setStyle({ style: isDark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
+/** Status / navigation bars: the page colour behind them (`color`, #rrggbb)
+ *  and light icons on a dark page, dark on light. The colour is set after
+ *  the style, because setting the style resets the window background. */
+export function setBarsForDarkPage(isDark, color) {
+  SystemBars.setStyle({ style: isDark ? SystemBarsStyle.Dark : SystemBarsStyle.Light })
+    .catch(() => {})
+    .then(() => (color ? Bars.setColor({ color }) : null))
+    .catch(() => {});
 }
 
 // "Still clocked in?" reminder. A local notification scheduled on the phone
@@ -151,6 +158,10 @@ export async function scheduleClockReminder(atMs) {
         title: 'Still clocked in?',
         body: "You've been clocked in for 12 hours. Open WorkRoaster to clock out.",
         schedule: { at: new Date(atMs), allowWhileIdle: true },
+        // A 12-hour reminder doesn't need exact timing. Without this the
+        // plugin opens Android's "Alarms and reminders" page on every clock-in
+        // (that permission is removed from the manifest on purpose).
+        isExactNotification: false,
       }],
     });
     return true;
