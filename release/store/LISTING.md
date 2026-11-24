@@ -15,11 +15,11 @@ Log your shifts and see what you earned each pay cycle. Private, no account.
 
 WorkRoaster is a simple, private ledger for the work you do and what it pays. Log a shift in seconds and see exactly how many hours you worked and what you earned, grouped into your pay cycles.
 
-Add a shift with the date, start time and how long you worked, in hours and minutes. Enter what you were paid and WorkRoaster works out your real hourly rate, or set up a job with its rates and let it calculate the pay for you. Weekend, overtime and other rates, breaks, and monthly or yearly salaries are all supported.
+Add a shift with the date, start time and how long you worked, in hours and minutes. Enter what you were paid and WorkRoaster works out your real hourly rate, or set up a job with its rates and let it calculate the pay for you. Weekend and other rates, overtime after a daily limit, breaks, and monthly or yearly salaries are all supported. If you have just one job, every new shift starts with it.
 
 Your current pay cycle sits at the top: what you have earned so far, the hours you have worked, and a bar for every shift. A work calendar marks the days you worked, and the pay-cycle history keeps every earlier cycle a tap away, split by job.
 
-Working right now? Tap Clock in to start a live timer, and Clock out fills in the shift for you. WorkRoaster can remind you if you forget to clock out.
+Working right now? Tap Clock in to start a live timer, and Clock out fills in the shift for you. While you're clocked in, a notification counts the time up with a Clock out button, and WorkRoaster can remind you if you forget to clock out. Two home-screen widgets let you clock in with one tap and see this pay cycle at a glance.
 
 Turn on the tax estimate to see roughly what you take home each cycle, using this year's rules for Australia, the United States, the United Kingdom, South Korea, Japan, Malaysia or Bangladesh. Pick your currency, or name your own.
 
@@ -39,7 +39,7 @@ Made in Sydney by Simply Made Studio.
 | Free or paid | Free |
 | App category | Productivity |
 | Tags | Productivity, Business, Finance (pick what Play offers) |
-| Contact email | samiiiur@yahoo.com (the in-app feedback address) |
+| Contact email | The in-app feedback address (Play shows this email publicly on the listing; use a studio address here if you'd rather not show a personal one, and change `src/feedback.js` to match) |
 | Website | https://www.simplymadestudio.net/ |
 | Privacy policy | https://www.simplymadestudio.net/privacy#workroaster |
 | Default language | English (Australia) – en-AU |
@@ -77,13 +77,13 @@ The screenshots use made-up sample shifts (a casual café job), never real recor
 | **Government app** | No |
 | **Financial features** | None. It records pay and estimates tax; it doesn't move money, give advice or offer credit. |
 | **Health** | None |
-| **Permissions Play shows** | Notifications (clock-in reminder, asked only when you clock in), run at startup and prevent sleep (keep that reminder after a restart), control vibration (optional tap vibration). None involve user data. |
+| **Permissions Play shows** | Notifications (clocked-in timer and the 12-hour reminder; the app explains them on first start and asks once), run at startup and prevent sleep (keep that reminder after a restart), control vibration (optional tap vibration). None involve user data. |
 
 ## Release steps
 
 1. Play Console → **Create app** → name *WorkRoaster*, App, Free, English (Australia).
 2. Complete the **App content** answers above and the **Main store listing**.
-3. **Testing → Closed testing** → create a track (e.g. "Closed testers") → **Create release** → upload `WorkRoaster-0.0.1.aab`.
+3. **Testing → Closed testing** → create a track (e.g. "Closed testers") → **Create release** → upload `WorkRoaster-1.0.0.aab` (version 1.0.0, code 1).
    - When asked about **Play App Signing**, accept *"Let Google manage and protect your app signing key"*. Your `.signing\upload.jks` becomes the upload key.
    - Release notes: see `PLAY-STORE-UPLOAD.md`.
 4. **Testers:** add an email list (or your Google Group) and share the opt-in link.
