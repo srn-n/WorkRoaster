@@ -13,6 +13,7 @@ The first Google Play release.
 - **Smoother opening and closing:** dialogs, extra fields and rate breakdowns now animate in and out (still off with reduced motion).
 - **No surprise keyboard:** opening the Guide or Notes no longer jumps into the search or note box.
 - **Feedback** still opens your email app with the message ready, addressed to Simply Made Studio. The *Copy message* button is gone.
+- **Delete a whole pay cycle:** a trash icon on each cycle in Pay-cycle history removes all its records at once, after asking.
 - **Tablets:** the header buttons no longer overlap on touch tablets.
 - **Android app:** the strip behind the status bar matches the theme you're using instead of a dark band, and clocking in no longer opens Android's "Alarms and reminders" page (the 12-hour reminder doesn't need exact timing).
 

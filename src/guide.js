@@ -393,8 +393,9 @@ export const GUIDE_SECTIONS = [
       },
       {
         title: 'Pay-cycle history: the detail',
-        keywords: 'history expand collapse cycle summary shifts jobs count',
+        keywords: 'history expand collapse cycle summary shifts jobs count delete remove trash whole cycle',
         body: `<p>Each cycle's summary row shows its <strong>dates, total pay, hours, number of shifts and number of jobs</strong>. Click (or press Enter/Space on) a row to open or close it. The cycle containing today opens by default; older ones stay compact. Inside, records are grouped by job.</p>
+          <p>To remove a whole cycle at once, use the <strong>trash icon</strong> beside its PDF/JPG/Excel buttons. It asks first and shows how many records and how much pay will go. Deleting can't be undone, so export or back up first if you might need them. Your jobs and settings stay as they are.</p>
           <p class="guide-note">Graph = quick overview. Pay-cycle history = every record, organised.</p>`,
       },
     ],

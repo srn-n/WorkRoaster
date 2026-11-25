@@ -2175,6 +2175,7 @@ function renderRecords(cycles) {
                 <button class="icon-btn small" data-cycle-export="jpg" data-cycle-key="${esc(c.key)}" title="Export all records in this cycle as JPG">JPG</button>
                 <button class="icon-btn small" data-cycle-export="xlsx" data-cycle-key="${esc(c.key)}" title="Export all records in this cycle as Excel">Excel</button>
               </div>
+              <button class="icon-btn small danger cycle-delete" type="button" data-cycle-delete="${esc(c.key)}" title="Delete this pay cycle" aria-label="Delete all ${shifts} record${shifts === 1 ? '' : 's'} in the pay cycle ${esc(c.cycleLabel)}">${icon('trash', 'icon-sm')}</button>
             </div>
           </div>
           <div class="cycle-body" id="${bodyId}" ${open ? '' : 'inert'}>
@@ -5402,6 +5403,27 @@ async function deleteRecord(id) {
   render();
 }
 
+/** Pay-cycle history: delete every record in one pay cycle (after a
+ *  confirmation that names the cycle, the count and the total). Only this
+ *  profile's records; jobs, settings and other cycles are untouched. */
+async function deleteCycle(cycleKey) {
+  const cycle = calc.groupByCycle(state.records, state.settings.payCycleLengthDays, state.settings.payCycleAnchor).find((c) => c.key === cycleKey);
+  if (!cycle || !cycle.records.length) return;
+  const n = cycle.records.length;
+  const ok = await askConfirm(
+    `${n} record${n === 1 ? '' : 's'} · ${calc.formatDuration(cycle.totalMinutes)} · ${money(cycle.totalPay)}. This cannot be undone. Save a backup or export first if you might need them.`,
+    { title: `Delete the pay cycle ${cycle.cycleLabel}?`, confirmLabel: `Delete ${n} record${n === 1 ? '' : 's'}`, danger: true }
+  );
+  if (!ok) return;
+  const ids = new Set(cycle.records.map((r) => r.id));
+  state.records = state.records.filter((r) => !ids.has(r.id));
+  if (state.editingId && ids.has(state.editingId)) state.editingId = null;
+  persist();
+  focusAfterRender = () => document.querySelector('[data-cycle-toggle]') || document.querySelector('.records-heading h2');
+  showToast(`Pay cycle ${cycle.cycleLabel} deleted (${n} record${n === 1 ? '' : 's'}).`);
+  render();
+}
+
 function loadSampleData() {
   const samples = [
     { date: '2026-08-25', start: '16:00', cycle: '24 Aug – 6 Sep', workingMinutes: 150, mapNumber: 'Week 2', dayType: 'Afternoon', paymentType: 'Normal', paymentAmount: 75, notes: 'Sample record' },
@@ -6615,6 +6637,7 @@ function wireEvents() {
   root.querySelectorAll('[data-cycle-export]').forEach((b) =>
     b.addEventListener('click', () => requestCycleExport(b.dataset.cycleExport, b.dataset.cycleKey))
   );
+  root.querySelectorAll('[data-cycle-delete]').forEach((b) => b.addEventListener('click', () => deleteCycle(b.dataset.cycleDelete)));
 
   // Export-options dialog
   document.getElementById('btn-export-confirm')?.addEventListener('click', confirmExport);
