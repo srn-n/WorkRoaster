@@ -29,7 +29,7 @@ const SLIDES = [
 ];
 const OUT = `${HERE}/final/${device}`;
 fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: S.w, height: S.h }, deviceScaleFactor: 1 });
 for (const [name, theme, title, sub] of SLIDES) {
   const t = THEME[theme];

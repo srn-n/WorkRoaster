@@ -19,6 +19,10 @@
   try {
     if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
       document.documentElement.classList.add('is-native');
+      // An app screen doesn't pinch- or double-tap-zoom like a web page.
+      // (The website keeps zoom for accessibility.)
+      var vp = document.querySelector('meta[name="viewport"]');
+      if (vp) vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
     }
   } catch (e) { /* the website: nothing to do */ }
   try {

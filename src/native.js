@@ -123,7 +123,7 @@ export function leaveApp() {
 export function setBarsForDarkPage(isDark, color) {
   SystemBars.setStyle({ style: isDark ? SystemBarsStyle.Dark : SystemBarsStyle.Light })
     .catch(() => {})
-    .then(() => (color ? Bars.setColor({ color }) : null))
+    .then(() => (color ? Bars.setColor({ color, dark: Boolean(isDark) }) : null))
     .catch(() => {});
 }
 

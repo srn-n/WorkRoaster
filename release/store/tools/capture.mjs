@@ -19,7 +19,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const D = DEVICES[device];
 
 export async function open({ visual = 'classic', dark = false, profiles = false } = {}) {
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: D.viewport, deviceScaleFactor: D.dsf, locale: 'en-AU', timezoneId: 'Australia/Sydney', hasTouch: true, isMobile: D.mobile, colorScheme: dark ? 'dark' : 'light' });
   await ctx.clock.install({ time: new Date('2026-11-20T15:42:00+11:00') });
   const page = await ctx.newPage();

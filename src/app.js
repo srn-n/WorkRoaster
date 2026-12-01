@@ -3852,6 +3852,39 @@ function initCanvasMotion() {
   update();
 }
 
+// -- Workspace: calendar + calculator column as tall as the record form ----
+let sideFitObserver = null;
+function fitSideColumn() {
+  const side = document.querySelector('.workspace-side');
+  const form = document.querySelector('.workspace-grid > .form-panel');
+  if (!side || !form) return;
+  const twoColumns = getComputedStyle(side.parentElement).gridTemplateColumns.trim().split(/\s+/).length > 1;
+  if (!twoColumns) {
+    side.classList.remove('is-fitted');
+    side.style.removeProperty('--side-fit-h');
+    return;
+  }
+  // Match the form with its Rate section folded. While that section is open
+  // (or opening/closing), keep the height measured folded.
+  const rateBody = document.getElementById('rate-collapse');
+  // Layout sizes, not on-screen ones: the panels play an
+  // entrance animation with a slight scale.
+  const layoutHeight = (el) => parseFloat(getComputedStyle(el).height) || 0;
+  const rateHeight = rateBody ? layoutHeight(rateBody) : 0;
+  if (rateHeight > 1 && side.classList.contains('is-fitted')) return;
+  const target = layoutHeight(form) - rateHeight;
+  side.style.setProperty('--side-fit-h', `${target.toFixed(2)}px`);
+  side.classList.add('is-fitted');
+}
+function watchSideColumn() {
+  const form = document.querySelector('.workspace-grid > .form-panel');
+  if (typeof ResizeObserver !== 'function') return;
+  if (!sideFitObserver) sideFitObserver = new ResizeObserver(() => fitSideColumn());
+  sideFitObserver.disconnect();
+  if (form) sideFitObserver.observe(form);
+  fitSideColumn();
+}
+
 let renderCount = 0;
 function render() {
   renderCount += 1;
@@ -3944,6 +3977,7 @@ function render() {
   refreshCalendar();
   positionRailIndicator(true);
   initialRender = false;
+  watchSideColumn();
   // A new record whose job (or, with no job, Settings → Workflow) is paid a
   // fixed salary starts from the standard hours. Not the person's edit, so
   // it doesn't count as unsaved input; their own draft is put back on top.

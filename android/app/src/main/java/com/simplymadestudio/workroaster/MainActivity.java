@@ -4,6 +4,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
@@ -19,6 +20,13 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ClockPlugin.class);
         registerPlugin(BarsPlugin.class);
         super.onCreate(savedInstanceState);
+
+        // An app, not a web page: no pinch or double-tap zoom, no zoom
+        // buttons. (Text size still follows the phone's font-size setting.)
+        WebSettings settings = bridge.getWebView().getSettings();
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
 
         // Defence in depth. Capacitor serves two internal routes to the page:
         // /_capacitor_file_/ (any file in the app's private storage) and

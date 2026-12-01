@@ -3,12 +3,14 @@
   "appName": "WorkRoaster",
   "webDir": "dist",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "zoomEnabled": false
   },
   "plugins": {
     "SystemBars": {
       "insetsHandling": "css",
-      "style": "DEFAULT"
+      "style": "DEFAULT",
+      "initialViewportFitValueHint": "cover"
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_workroaster",

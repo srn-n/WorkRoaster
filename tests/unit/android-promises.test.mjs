@@ -159,3 +159,20 @@ test('scheduled notifications never ask for exact alarms', () => {
   for (const c of calls) assert.match(c.slice(0, 600), /isExactNotification:\s*false/);
   assert.match(read('android/app/src/main/AndroidManifest.xml'), /SCHEDULE_EXACT_ALARM" tools:node="remove"/);
 });
+
+test('the app behaves like an app: no page zoom, bars follow the theme', () => {
+  const cap = JSON.parse(read('capacitor.config.json'));
+  assert.equal(cap.android.zoomEnabled, false);
+  assert.equal(cap.plugins.SystemBars.initialViewportFitValueHint, 'cover');
+  const main = read('android/app/src/main/java/com/simplymadestudio/workroaster/MainActivity.java');
+  assert.match(main, /setSupportZoom\(false\)/);
+  assert.match(main, /setBuiltInZoomControls\(false\)/);
+  // Only the app locks zoom; the website's viewport keeps it.
+  assert.match(read('public/boot.js'), /isNativePlatform\(\)[\s\S]{0,400}user-scalable=no/);
+  assert.doesNotMatch(read('index.html'), /user-scalable=no/);
+  // Re-applied after Android/Capacitor reset the window (dark-mode switch, rotation, resume).
+  const bars = read('android/app/src/main/java/com/simplymadestudio/workroaster/BarsPlugin.java');
+  assert.match(bars, /handleOnConfigurationChanged/);
+  assert.match(bars, /handleOnResume/);
+  assert.match(bars, /setAppearanceLightStatusBars/);
+});
