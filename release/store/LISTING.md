@@ -54,20 +54,20 @@ Made in Sydney by Simply Made Studio.
 | 7-inch tablet screenshots | `screenshots/tablet-7-inch/01…08.png` | 1200 × 1920, up to 8 |
 | 10-inch tablet screenshots (covers 11-inch) | `screenshots/tablet-10-inch/01…08.png` | 2560 × 1600, up to 8 |
 
-Every screenshot leads with what makes WorkRoaster different, with a
-headline on top. They use made-up sample work (a barista job with weekend
-rates and overtime, food delivery paid per task, an office salary, and a
-weekend tutoring job in its own profile), never real records. The same eight
-are in all three sizes, in this order:
+Eight screenshots, each with a headline on top. The first four use the four
+themes in light (classic, sky, plum, sage) and the last four the same themes
+in dark. They use made-up sample work (a barista job with weekend rates and
+overtime, food delivery paid per task, an office salary), never real
+records. The same eight are in all three sizes, in this order:
 
-1. `01-take-home-pay`: tax estimated every pay cycle (*Know your take-home pay*)
-2. `02-every-way-you-get-paid`: jobs paid hourly, per task, monthly or yearly
-3. `03-weekend-and-overtime`: Saturday rate and overtime worked out
-4. `04-pay-cycles-by-job`: pay-cycle history split by job, with PDF/JPG/Excel
-5. `05-profiles`: separate profiles (*Main jobs* / *Weekend tutoring*)
-6. `06-themes`: four themes, light and dark
-7. `07-guide`: the built-in guide
-8. `08-clock-in`: the live clock-in timer
+1. `01-pay-at-a-glance`: home page with this cycle's pay, hours, tax estimate, graph and Clock in (classic light)
+2. `02-log-a-shift`: adding a record (date, pay cycle, start and end) (sky light)
+3. `03-records`: a pay cycle's records grouped by job (plum light)
+4. `04-guide`: the built-in guide (sage light)
+5. `05-every-way-you-get-paid`: jobs paid hourly, per task, monthly or yearly (classic dark)
+6. `06-export`: the export dialog, choosing what goes in the file (sky dark)
+7. `07-pdf-report`: an exported PDF in plum light, opened in a PDF viewer (plum dark)
+8. `08-settings-and-themes`: Settings, Appearance with the four themes (sage dark)
 
 How they're made: `tools/README.md`.
 

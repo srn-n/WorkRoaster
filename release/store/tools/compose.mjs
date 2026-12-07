@@ -14,18 +14,19 @@ const THEME = {
   sky: { bg: 'linear-gradient(160deg,#eaf3fd 0%,#c9def6 100%)', ink: '#0d2340', sub: '#3d5a80', accent: '#2a6fdb' },
   skyDark: { bg: 'linear-gradient(160deg,#13243a 0%,#070d16 100%)', ink: '#e8f1fb', sub: '#9fb9d9', accent: '#6aa8ff' },
   sage: { bg: 'linear-gradient(160deg,#eef6ee 0%,#cfe5d2 100%)', ink: '#11301a', sub: '#3f6a4b', accent: '#2f7d4a' },
+  sageDark: { bg: 'linear-gradient(160deg,#152a1c 0%,#08120c 100%)', ink: '#e6f4ea', sub: '#a3cdb0', accent: '#5fbf82' },
   plum: { bg: 'linear-gradient(160deg,#fbeef4 0%,#efcfe0 100%)', ink: '#3a0f2a', sub: '#7a3d63', accent: '#a23b7c' },
   plumDark: { bg: 'linear-gradient(160deg,#33162a 0%,#140810 100%)', ink: '#fbe8f2', sub: '#dba7c6', accent: '#f07bbf' },
 };
 const SLIDES = [
-  ['01-tax', 'classic', 'Know your take-home pay', 'Tax is estimated for you every pay cycle.'],
-  ['02-jobs', 'sky', 'However you get paid', 'Hourly, per task, monthly or yearly salary.'],
-  ['03-rates', 'classicDark', 'Weekend & overtime, done for you', 'Penalty rates and overtime are added automatically.'],
-  ['04-history', 'sage', 'Organised by pay cycle and job', 'Every cycle split by job. Export to PDF, Excel or image.'],
-  ['05-profiles', 'plum', 'Keep side work separate', 'Profiles for each kind of work — count it in or keep it apart.'],
-  ['06-themes', 'skyDark', 'Make it yours', 'Four themes, each in light and dark.'],
-  ['07-guide', 'sage', 'A guide for every feature', 'Learn WorkRoaster step by step, right inside the app.'],
-  ['08-clock', 'plumDark', 'Clock in, clock out', 'A live timer while you work. No account, no internet, no ads.'],
+  ['01-home', 'classic', 'Your pay at a glance', 'Hours, pay and tax for this cycle, with one-tap clock in.'],
+  ['02-add-record', 'sky', 'Log a shift in seconds', 'Date, start, finish and break. The pay is worked out for you.'],
+  ['03-records', 'plum', 'Every record, neatly kept', 'Grouped by pay cycle, then by job.'],
+  ['04-guide', 'sage', 'A guide for every feature', 'Simple steps for everything, right inside the app.'],
+  ['05-jobs', 'classicDark', 'However you get paid', 'Hourly, per task, monthly or yearly salary, with weekend rates.'],
+  ['06-export', 'skyDark', 'Export in a tap', 'PDF, Excel or image. Choose exactly what goes in.'],
+  ['07-pdf', 'plumDark', 'Reports ready to share', 'A clean PDF of any pay cycle, in your theme.'],
+  ['08-settings', 'sageDark', 'Made to fit you', 'Four themes in light and dark, plus currency, tax and more.'],
 ];
 const OUT = `${HERE}/final/${device}`;
 fs.mkdirSync(OUT, { recursive: true });
