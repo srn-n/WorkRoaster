@@ -25,7 +25,8 @@ const APP_TITLE = 'WorkRoaster';
 // at a private or dead link).
 const PROFILE_URL = 'https://www.simplymadestudio.net/';
 const PROFILE_LABEL = 'Simply Made Studio';
-const WATERMARK_PLAIN = `WorkRoaster · ${PROFILE_LABEL}`;
+const CREDIT_PREFIX = 'Made by ';
+const WATERMARK_PLAIN = `${CREDIT_PREFIX}${PROFILE_LABEL}`;
 
 const BASE_COLUMNS = [
   { label: 'Date', key: 'date', w: 92 },
@@ -90,26 +91,38 @@ function baseSalaryLines(group, currency, jobs = []) {
 }
 
 // ---------------------------------------------------------------------
-// Theme — pulled from the same values styles.css defines under :root,
-// not an unrelated palette invented for exports. A single source of
-// truth here means the PDF/JPG/Excel outputs stay in step with the app's
-// actual identity if those tokens ever change. Exports always render on
-// the LIGHT surface tokens regardless of the app's active theme (light,
-// dark or system) — a document has to stay readable and printable on its
-// own, independent of whatever theme happened to be active when it was
-// generated (see docs/data-model.md-adjacent reasoning in app.js).
+// Theme. PDF and JPG exports are drawn in the colours of the theme the
+// person is using when they export (visual theme and light/dark), read by
+// app.js from the same CSS tokens the app uses (exportThemeFromCss) and
+// passed in as `theme`. Without one (tests, older callers) they fall back
+// to the classic light palette below. Excel has no page colours to match.
 // ---------------------------------------------------------------------
-const EXPORT_THEME = {
-  page: [243, 238, 229], // --bg / --surface-0
-  surface: [255, 253, 249], // --surface-1 / --surface-2
+const DEFAULT_THEME = {
+  page: [243, 238, 229], // --bg
+  surface: [255, 253, 249], // --surface-1
   surfaceAlt: [238, 231, 220], // --surface-3
-  border: [223, 214, 199], // solid approximation of --border over --surface-1
+  border: [223, 214, 199], // --border over --surface-1
   textPrimary: [23, 24, 26], // --text-primary
   textSecondary: [91, 94, 99], // --text-secondary
   textMuted: [133, 136, 141], // --text-muted
   accent: [154, 104, 43], // --accent
-  accentOnLight: [125, 81, 31], // --accent-text, for text on a light fill
+  accentOnLight: [125, 81, 31], // --accent-text: accent-coloured text on the page
 };
+
+const isRgb = (c) => Array.isArray(c) && c.length >= 3 && c.slice(0, 3).every((v) => Number.isFinite(v) && v >= 0 && v <= 255);
+/** A complete, valid palette: every colour from `theme` when it's a valid
+ *  [r, g, b], otherwise the classic default. */
+export function resolveExportTheme(theme) {
+  const t = { ...DEFAULT_THEME };
+  if (theme && typeof theme === 'object') for (const k of Object.keys(t)) if (isRgb(theme[k])) t[k] = theme[k].slice(0, 3).map(Math.round);
+  return t;
+}
+const luminance = ([r, g, b]) => {
+  const ch = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+};
+/** Text colour that reads on a fill: white on dark accents, near-black on light ones. */
+const textOn = (fill) => (luminance(fill) > 0.42 ? [23, 24, 26] : [255, 255, 255]);
 
 const rgbCss = (c) => `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 
@@ -227,22 +240,33 @@ function totalsRow(columns, summary) {
  *  once per page via autoTable's didDrawPage hook so a multi-page export
  *  is watermarked consistently and the mark never lands on top of table
  *  data (it lives in the page's bottom margin, below any content). */
-function drawPdfWatermark(doc) {
+function drawPdfWatermark(doc, T) {
   const pageHeight = doc.internal.pageSize.getHeight();
   const y = pageHeight - 24;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(...EXPORT_THEME.textMuted);
-  const prefix = `${APP_TITLE} · `;
-  doc.text(prefix, 40, y);
-  const prefixWidth = doc.getTextWidth(prefix);
-  doc.setTextColor(...EXPORT_THEME.accentOnLight);
-  // Clickable where jsPDF supports link annotations; the visible text is
-  // identical to the plain (non-clickable) JPG watermark either way.
+  doc.setFontSize(8.5);
+  doc.setTextColor(...T.textMuted);
+  doc.text(CREDIT_PREFIX, 40, y);
+  const prefixWidth = doc.getTextWidth(CREDIT_PREFIX);
+  // The studio name in the theme's accent, as a real link: tapping or
+  // clicking it in any PDF viewer (phone or computer) opens the studio
+  // website in the browser.
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...T.accentOnLight);
   doc.textWithLink(PROFILE_LABEL, 40 + prefixWidth, y, { url: PROFILE_URL });
+  doc.setFont('helvetica', 'normal');
 }
 
-export function exportCyclePDF(group, { currency = 'AUD', visibility, jobs } = {}) {
+/** Fills a PDF page with the theme's page colour (drawn first, under everything). */
+function paintPdfPage(doc, T) {
+  doc.setFillColor(...T.page);
+  doc.rect(0, 0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight(), 'F');
+  doc.setFillColor(...T.accent);
+  doc.rect(0, 0, doc.internal.pageSize.getWidth(), 4, 'F');
+}
+
+export function exportCyclePDF(group, { currency = 'AUD', visibility, jobs, theme } = {}) {
+  const T = resolveExportTheme(theme);
   const vis = resolveVisibility(visibility);
   const summary = groupSummary(group, currency, vis, jobs);
   const rows = recordRows(group, currency);
@@ -253,15 +277,16 @@ export function exportCyclePDF(group, { currency = 'AUD', visibility, jobs } = {
   // present) Notes, portrait A4 forced dates and Start – End ranges to
   // wrap onto three lines.
   const doc = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'landscape' });
+  paintPdfPage(doc, T);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
-  doc.setTextColor(...EXPORT_THEME.textPrimary);
+  doc.setTextColor(...T.textPrimary);
   doc.text(summary.title, 40, 44);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
-  doc.setTextColor(...EXPORT_THEME.textSecondary);
+  doc.setTextColor(...T.textSecondary);
   let headY = 64;
   if (summary.job) {
     doc.text(`Job: ${summary.job}`, 40, headY);
@@ -273,18 +298,18 @@ export function exportCyclePDF(group, { currency = 'AUD', visibility, jobs } = {
   // Total pay leads, larger and bolder than the supporting stats.
   if (vis.amount) {
     doc.setFontSize(9);
-    doc.setTextColor(...EXPORT_THEME.textMuted);
+    doc.setTextColor(...T.textMuted);
     doc.text('TOTAL PAY', 40, headY);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(20);
-    doc.setTextColor(...EXPORT_THEME.accentOnLight);
+    doc.setTextColor(...T.accentOnLight);
     doc.text(summary.totalPay, 40, headY + 22);
     headY += 42;
   }
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
-  doc.setTextColor(...EXPORT_THEME.textPrimary);
+  doc.setTextColor(...T.textPrimary);
   const statLines = [...summaryStatLines(summary), ...summary.baseSalary];
   statLines.forEach((line, i) => doc.text(line, 40, headY + i * 16));
 
@@ -297,33 +322,37 @@ export function exportCyclePDF(group, { currency = 'AUD', visibility, jobs } = {
   if (notesIndex >= 0) columnStyles[notesIndex] = { cellWidth: 170 };
   const withTotals = hasTotals(columns);
 
+  const marked = new Set();
   autoTable(doc, {
     startY: headY + statLines.length * 16 + 10,
     head: [columns.map((c) => c.label)],
     body: rows.map((r) => columns.map((c) => r[c.key])),
     foot: withTotals ? [totalsRow(columns, summary)] : [],
     showFoot: withTotals ? 'lastPage' : 'never',
-    styles: { fontSize: 7.5, cellPadding: 4, textColor: EXPORT_THEME.textPrimary, lineColor: EXPORT_THEME.border, lineWidth: 0.5, overflow: 'linebreak' },
-    headStyles: { fillColor: EXPORT_THEME.accent, textColor: [255, 255, 255] },
-    footStyles: { fillColor: EXPORT_THEME.surfaceAlt, textColor: EXPORT_THEME.textPrimary, fontStyle: 'bold', fontSize: 8.5 },
+    styles: { fontSize: 7.5, cellPadding: 4, textColor: T.textPrimary, lineColor: T.border, lineWidth: 0.5, overflow: 'linebreak' },
+    headStyles: { fillColor: T.accent, textColor: textOn(T.accent) },
+    bodyStyles: { fillColor: T.surface },
+    footStyles: { fillColor: T.surfaceAlt, textColor: T.textPrimary, fontStyle: 'bold', fontSize: 8.5 },
     columnStyles,
-    alternateRowStyles: { fillColor: EXPORT_THEME.surfaceAlt },
+    alternateRowStyles: { fillColor: T.surfaceAlt },
     margin: { left: 40, right: 40, bottom: 44 },
     didParseCell: (data) => {
       // The foot's Total pay cell is the one figure that should pop.
       if (data.section === 'foot' && payIndex >= 0 && data.column.index === payIndex) {
-        data.cell.styles.textColor = EXPORT_THEME.accentOnLight;
+        data.cell.styles.textColor = T.accentOnLight;
         data.cell.styles.fontSize = 10;
         data.cell.styles.halign = 'right';
       }
     },
-    didDrawPage: () => drawPdfWatermark(doc),
+    // Later pages get the theme's page colour before the table is drawn on them.
+    willDrawPage: (data) => { if (data.pageNumber > 1) paintPdfPage(doc, T); },
+    didDrawPage: () => { drawPdfWatermark(doc, T); marked.add(doc.getCurrentPageInfo().pageNumber); },
   });
 
   // In case the table ends on a page didDrawPage already handled but a
   // later page has no table content of its own (rare, but cheap to
   // guarantee): make sure the last page is always watermarked too.
-  drawPdfWatermark(doc);
+  if (!marked.has(doc.getCurrentPageInfo().pageNumber)) drawPdfWatermark(doc, T);
 
   return saveBlob(doc.output('blob'), `${cycleFilenameBase(group)}.pdf`);
 }
@@ -439,7 +468,7 @@ export async function exportCycleExcel(group, { currency = 'AUD', visibility, jo
 // JPG — drawn directly on an offscreen canvas (a clean report, not a
 // screenshot of the app UI). Export output must be deterministic, so
 // nothing here reads live DOM state or the app's current theme — the
-// same EXPORT_THEME constants used above for PDF/Excel.
+// same theme palette as the PDF (resolveExportTheme).
 // ---------------------------------------------------------------------
 
 function truncateToWidth(ctx, text, maxWidth) {
@@ -472,7 +501,8 @@ function wrapToWidth(ctx, text, maxWidth, maxLines) {
   return kept;
 }
 
-export function exportCycleJPG(group, { currency = 'AUD', visibility, jobs } = {}) {
+export function exportCycleJPG(group, { currency = 'AUD', visibility, jobs, theme } = {}) {
+  const T = resolveExportTheme(theme);
   const vis = resolveVisibility(visibility);
   const summary = groupSummary(group, currency, vis, jobs);
   const rows = recordRows(group, currency);
@@ -505,18 +535,18 @@ export function exportCycleJPG(group, { currency = 'AUD', visibility, jobs } = {
 
   // Background + brand accent bar — the app's own warm surface + accent,
   // not an unrelated color.
-  ctx.fillStyle = rgbCss(EXPORT_THEME.page);
+  ctx.fillStyle = rgbCss(T.page);
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = rgbCss(EXPORT_THEME.accent);
+  ctx.fillStyle = rgbCss(T.accent);
   ctx.fillRect(0, 0, width, 5);
 
   // Title + job / cycle range
-  ctx.fillStyle = rgbCss(EXPORT_THEME.textPrimary);
+  ctx.fillStyle = rgbCss(T.textPrimary);
   ctx.font = 'bold 24px Arial, Helvetica, sans-serif';
   ctx.fillText(summary.title, 30, 42);
 
   let headY = 64;
-  ctx.fillStyle = rgbCss(EXPORT_THEME.textSecondary);
+  ctx.fillStyle = rgbCss(T.textSecondary);
   ctx.font = '14px Arial, Helvetica, sans-serif';
   if (summary.job) {
     ctx.fillText(`Job: ${summary.job}`, 30, headY);
@@ -527,25 +557,25 @@ export function exportCycleJPG(group, { currency = 'AUD', visibility, jobs } = {
 
   // Total pay leads, then the supporting stats
   if (vis.amount) {
-    ctx.fillStyle = rgbCss(EXPORT_THEME.textMuted);
+    ctx.fillStyle = rgbCss(T.textMuted);
     ctx.font = 'bold 10px Arial, Helvetica, sans-serif';
     ctx.fillText('TOTAL PAY', 30, headY);
-    ctx.fillStyle = rgbCss(EXPORT_THEME.accentOnLight);
+    ctx.fillStyle = rgbCss(T.accentOnLight);
     ctx.font = 'bold 26px Arial, Helvetica, sans-serif';
     ctx.fillText(summary.totalPay, 30, headY + 28);
     headY += 50;
   }
 
-  ctx.fillStyle = rgbCss(EXPORT_THEME.textPrimary);
+  ctx.fillStyle = rgbCss(T.textPrimary);
   ctx.font = '13px Arial, Helvetica, sans-serif';
   ctx.fillText(summaryStatLines(summary).join('   ·   '), 30, headY);
   summary.baseSalary.forEach((line, i) => ctx.fillText(truncateToWidth(ctx, line, width - 60), 30, headY + 20 * (i + 1)));
 
   // Table header
   const tableY = headerH;
-  ctx.fillStyle = rgbCss(EXPORT_THEME.surfaceAlt);
+  ctx.fillStyle = rgbCss(T.surfaceAlt);
   ctx.fillRect(30, tableY, width - 60, tableHeaderH);
-  ctx.fillStyle = rgbCss(EXPORT_THEME.textPrimary);
+  ctx.fillStyle = rgbCss(T.textPrimary);
   ctx.font = 'bold 11px Arial, Helvetica, sans-serif';
   let x = 30;
   columns.forEach((c) => {
@@ -556,17 +586,17 @@ export function exportCycleJPG(group, { currency = 'AUD', visibility, jobs } = {
   // Table rows
   if (!rows.length) {
     ctx.font = '11px Arial, Helvetica, sans-serif';
-    ctx.fillStyle = rgbCss(EXPORT_THEME.textMuted);
+    ctx.fillStyle = rgbCss(T.textMuted);
     ctx.fillText('No records in this selection.', 36, tableY + tableHeaderH + 17);
   }
   let y = tableY + tableHeaderH;
   rows.forEach((r, i) => {
     const rowH = rowHeights[i];
     if (i % 2 === 1) {
-      ctx.fillStyle = rgbCss(EXPORT_THEME.surface);
+      ctx.fillStyle = rgbCss(T.surface);
       ctx.fillRect(30, y, width - 60, rowH);
     }
-    ctx.fillStyle = rgbCss(EXPORT_THEME.textPrimary);
+    ctx.fillStyle = rgbCss(T.textPrimary);
     let cx = 30;
     columns.forEach((c) => {
       if (c.key === 'notes') {
@@ -584,14 +614,14 @@ export function exportCycleJPG(group, { currency = 'AUD', visibility, jobs } = {
 
   // Total row
   if (withTotals) {
-    ctx.fillStyle = rgbCss(EXPORT_THEME.surfaceAlt);
+    ctx.fillStyle = rgbCss(T.surfaceAlt);
     ctx.fillRect(30, y, width - 60, totalRowH);
     const totals = totalsRow(columns, summary);
     let tx = 30;
     columns.forEach((c, i) => {
       if (totals[i]) {
         const isPay = c.key === 'amount';
-        ctx.fillStyle = rgbCss(isPay ? EXPORT_THEME.accentOnLight : EXPORT_THEME.textPrimary);
+        ctx.fillStyle = rgbCss(isPay ? T.accentOnLight : T.textPrimary);
         ctx.font = isPay ? 'bold 14px Arial, Helvetica, sans-serif' : 'bold 11px Arial, Helvetica, sans-serif';
         ctx.fillText(truncateToWidth(ctx, totals[i], c.w - 10), tx + 6, y + 20);
       }
@@ -599,11 +629,16 @@ export function exportCycleJPG(group, { currency = 'AUD', visibility, jobs } = {
     });
   }
 
-  // Bottom-left watermark — a raster image can't carry a real hyperlink,
-  // so this is the plain-text equivalent of the PDF's clickable one.
-  ctx.fillStyle = rgbCss(EXPORT_THEME.textMuted);
-  ctx.font = '10px Arial, Helvetica, sans-serif';
-  ctx.fillText(WATERMARK_PLAIN, 30, height - 12);
+  // Bottom-left credit: "Made by" in muted text, the studio name in the
+  // theme's accent. A picture can't carry a link, so it's text only (the
+  // PDF's is clickable).
+  ctx.fillStyle = rgbCss(T.textMuted);
+  ctx.font = '11px Arial, Helvetica, sans-serif';
+  ctx.fillText(CREDIT_PREFIX, 30, height - 12);
+  const prefixW = ctx.measureText(CREDIT_PREFIX).width;
+  ctx.fillStyle = rgbCss(T.accentOnLight);
+  ctx.font = 'bold 11px Arial, Helvetica, sans-serif';
+  ctx.fillText(PROFILE_LABEL, 30 + prefixW, height - 12);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(

@@ -320,6 +320,46 @@ function syncBrowserBarColor() {
   if (nativeModule) nativeModule.setBarsForDarkPage(isDarkColor(bg), cssColorToHex(bg));
 }
 
+/** A CSS colour as [r, g, b, a] (via the browser's own parser), or null. */
+function cssColorToRgba(value) {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  if (!probe.style.color) return null;
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+  const m = getComputedStyle(probe).color.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?/i);
+  probe.remove();
+  if (!m) return null;
+  const a = m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+  return [Number(m[1]), Number(m[2]), Number(m[3]), a];
+}
+
+/** The colours of the theme in use (visual theme + light/dark), for PDF
+ *  and JPG exports (export.js#resolveExportTheme). Translucent tokens are
+ *  flattened onto the surface they sit on. */
+function exportThemeFromCss() {
+  const css = getComputedStyle(document.documentElement);
+  const token = (name) => cssColorToRgba(css.getPropertyValue(name).trim());
+  const solid = (name, over) => {
+    const c = token(name);
+    if (!c) return undefined;
+    if (c[3] >= 1 || !over) return c.slice(0, 3);
+    return c.slice(0, 3).map((v, i) => Math.round(v * c[3] + over[i] * (1 - c[3])));
+  };
+  const surface = solid('--surface-1');
+  return {
+    page: solid('--bg'),
+    surface,
+    surfaceAlt: solid('--surface-3', surface),
+    border: solid('--border', surface),
+    textPrimary: solid('--text-primary'),
+    textSecondary: solid('--text-secondary'),
+    textMuted: solid('--text-muted'),
+    accent: solid('--accent'),
+    accentOnLight: solid('--accent-text'),
+  };
+}
+
 /** A CSS colour as #rrggbb (via the browser's own parser), or null. */
 function cssColorToHex(value) {
   const probe = document.createElement('span');
@@ -5918,7 +5958,7 @@ async function handleCycleExport(format, cycleKey, visibility = state.settings.e
   const cycle = cycles.find((c) => c.key === cycleKey);
   if (!cycle) return;
   try {
-    const options = { currency: displayCurrency(), visibility: store.normalizeExportVisibility(visibility), jobs: state.settings.jobs };
+    const options = { currency: displayCurrency(), visibility: store.normalizeExportVisibility(visibility), jobs: state.settings.jobs, theme: exportThemeFromCss() };
     const exportModule = await import('./export.js');
     let result;
     if (format === 'pdf') result = await exportModule.exportCyclePDF(cycle, options);
@@ -5981,7 +6021,7 @@ async function handleJobExport(format, cycleKey, jobKey, visibility = state.sett
   const jobGroup = groupRecordsByJob(cycle.records).find((g) => g.key === jobKey);
   if (!jobGroup) return;
   try {
-    const options = { currency: displayCurrency(), visibility: store.normalizeExportVisibility(visibility), jobs: state.settings.jobs };
+    const options = { currency: displayCurrency(), visibility: store.normalizeExportVisibility(visibility), jobs: state.settings.jobs, theme: exportThemeFromCss() };
     const exportModule = await import('./export.js');
     const scoped = exportModule.jobScopedGroup(cycle, jobKey, jobGroup.name);
     let result;
