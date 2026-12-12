@@ -8,8 +8,6 @@ fortnight all having with multiple profile for different paycycle.
 > software, not payroll software, not an accounting tool. A complete guide section has also been added for better understanding of every feature that is currently available.
 
 > **Contributors:** record every change in [`docs/updates/`](docs/updates/).
-> The owner keeps the full working brief for AI agents (`AGENTS.md`) on his
-> own computer; it isn't part of this repository.
 
 ## Features
 

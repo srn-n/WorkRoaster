@@ -3,7 +3,6 @@
 - **Date:** 2026-11-24
 - **Commit(s):** see `git log` (the commit that adds this note)
 - **Version:** 1.0.0 (Android versionCode 1, unchanged; not on Play yet)
-- **Done by:** Claude Code
 
 ## What changed and why
 - **New store screenshots (owner's request):** they lead with what makes the

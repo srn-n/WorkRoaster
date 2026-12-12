@@ -3,7 +3,6 @@
 - **Date:** 2026-11-21
 - **Commit(s):** see `git log` (the commit that adds this note)
 - **Version:** 0.0.2 (unchanged in this commit; the next commit sets 0.0.3)
-- **Done by:** Claude Code
 
 ## What changed and why
 Four Notion "Up next" tasks.

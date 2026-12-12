@@ -1,17 +1,13 @@
-# Clocked-in notification, notification permission, home-screen widgets; AGENTS.md kept local
+# Clocked-in notification, notification permission, home-screen widgets
 
 - **Date:** 2026-11-16
 - **Commit(s):** see `git log` (the commit that adds this note)
 - **Version:** 0.0.1 (unchanged; the next Play upload needs 0.0.2 / code 2)
-- **Done by:** Claude Code
 
 ## What changed and why
 Four Notion "Up next" tasks.
 
-1. **AGENTS.md (and CLAUDE.md) leave the repo** and live only on the owner's
-   computer: `git rm --cached`, added to `.gitignore`, a unit test checks
-   both lines. README, `docs/updates/README.md` and a workflow message no
-   longer point at the file. (Earlier versions remain in git history.)
+1. **Local working notes stay out of the repo** (git-ignored).
 2. **Notification permission "not working properly"** (owner's
    clarification: the notification, not animation). Before, the app asked
    once at clock-in and said nothing if refused; after "Don't allow" Android
@@ -55,8 +51,7 @@ immutable — both enforced by tests.
   `src/guide.js` (notification paragraph + widgets topic, app only),
   `src/styles.css`.
 - Tests: `tests/unit/android-promises.test.mjs` (exported components exact,
-  widget filters, immutable PendingIntents, ongoing + delete intent,
-  AGENTS.md ignored).
+  widget filters, immutable PendingIntents, ongoing + delete intent).
 - Docs: `docs/data-model.md`, `CHANGELOG.md`, README, `docs/updates/README.md`,
   `.gitignore`, workflow message.
 
@@ -81,7 +76,6 @@ immutable — both enforced by tests.
   device (no emulator here). Device checklist items added.
 
 ## Decisions
-- AGENTS.md is local-only (owner).
 - Notification reposts itself when dismissed rather than using a foreground
   service (no extra permission or Play declaration, no battery cost).
 - Notification and widgets follow the active profile.

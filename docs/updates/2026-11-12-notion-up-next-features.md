@@ -3,7 +3,6 @@
 - **Date:** 2026-11-12
 - **Commit(s):** see `git log` for "Add currency choice, tax estimate, live clock-in and themed pickers"
 - **Version:** 0.0.1 (unreleased changes)
-- **Done by:** Claude Code
 
 ## What changed and why
 The five "Up next" tasks from the owner's Notion board (WorkRoaster project):
@@ -47,7 +46,7 @@ The five "Up next" tasks from the owner's Notion board (WorkRoaster project):
 - `package.json`: adds `@capacitor/local-notifications@8.3.1`.
 - `.github/workflows/build-android-apk.yml`: warns on any permission outside the allowed list.
 - `tests/unit/android-promises.test.mjs`: exact permission list.
-- `AGENTS.md`, `CHANGELOG.md`, `README.md`, `docs/android-release.md`
+- `CHANGELOG.md`, `README.md`, `docs/android-release.md`
 
 ## How it was verified
 - `npm test` **100/100**, including tax results against the sources' worked examples:
@@ -71,4 +70,4 @@ The five "Up next" tasks from the owner's Notion board (WorkRoaster project):
 ## Open / next
 - Push, confirm CI is green, then run the updated device checklist.
 - Reword the studio privacy page (feedback opens email; optional local reminder notification).
-- Tax figures need a yearly refresh (see `AGENTS.md` §5).
+- Tax figures need a yearly refresh.

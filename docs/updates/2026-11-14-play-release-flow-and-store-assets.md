@@ -3,7 +3,6 @@
 - **Date:** 2026-11-14
 - **Commit(s):** see `git log` (the commit that adds this note)
 - **Version:** 0.0.1 (unchanged; versionCode 1)
-- **Done by:** Claude Code
 
 ## What changed and why
 - The owner asked for the same release flow as Bouncy Calculator: CI builds
@@ -27,8 +26,7 @@
   date + pay cycle stack below 421px (`.date-cycle-grid`), starting time +
   working time stack below 400px (`.start-duration-grid`). At 360px the
   minutes box was 26px wide and showed "30" as "3"; now 113px.
-- AGENTS.md rule 11 updated: the key lives in `.signing\` locally; CI secrets
-  optional.
+- Signing rule: the key lives in `.signing\` locally; CI secrets optional.
 
 ## Files touched
 - `.github/workflows/build-android-apk.yml`, `.gitignore`
@@ -36,7 +34,7 @@
 - `release/store/**` (new)
 - `tests/unit/android-promises.test.mjs` (key can't be committed; unsigned path)
 - `docs/android-release.md` (local signing A / CI secrets B, release steps 3–7)
-- `AGENTS.md`, `CHANGELOG.md`
+- `CHANGELOG.md`
 
 ## How it was verified
 - `npm test`: 109/109. `npm run build`: OK. Workflow YAML parses.

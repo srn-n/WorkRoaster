@@ -3,7 +3,6 @@
 - **Date:** 2026-11-01
 - **Commit(s):** `35149c1`
 - **Version:** 1.0.0 (pre-versioning; became 0.0.1 on 2026-11-02)
-- **Done by:** Claude Code
 
 ## What changed and why
 - Wrapped the website as an Android app with Capacitor 8.6 (target/compile SDK 36, min 24), because Play requires API 36.

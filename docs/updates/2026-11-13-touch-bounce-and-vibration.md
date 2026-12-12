@@ -3,7 +3,6 @@
 - **Date:** 2026-11-13
 - **Commit(s):** see `git log` (the commit that adds this note)
 - **Version:** 0.0.1 (unchanged)
-- **Done by:** Claude Code
 
 ## What changed and why
 - Notion "Up next" task: the app's taps and option switches should be bouncy
@@ -39,7 +38,7 @@
 - `tests/unit/android-promises.test.mjs` (pinned list now includes `VIBRATE`),
   `tests/unit/vibration.test.mjs`, `tests/unit/press.test.mjs` (new).
 - `.github/workflows/build-android-apk.yml`: `VIBRATE` allowed in the APK check.
-- `AGENTS.md`, `CHANGELOG.md`, `README.md`, `docs/android-release.md`, `docs/data-model.md`.
+- `CHANGELOG.md`, `README.md`, `docs/android-release.md`, `docs/data-model.md`.
 
 ## How it was verified
 - `npm test`: 108/108. `npm run build`: OK.

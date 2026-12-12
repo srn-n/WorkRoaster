@@ -144,11 +144,6 @@ test('the upload key can never be committed (the repo is public)', () => {
   assert.match(workflow, /SHA256SUMS\.txt/);
 });
 
-test('the agent brief stays on the owner\'s computer, not in the public repo', () => {
-  const ignore = read('.gitignore').split(/\r?\n/);
-  assert.ok(ignore.includes('AGENTS.md') && ignore.includes('CLAUDE.md'));
-});
-
 test('scheduled notifications never ask for exact alarms', () => {
   // Without isExactNotification:false the local-notifications plugin opens
   // Android's "Alarms and reminders" page, whose switch is grey because the

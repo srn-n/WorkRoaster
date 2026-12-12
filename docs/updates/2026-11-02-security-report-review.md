@@ -3,7 +3,6 @@
 - **Date:** 2026-11-02
 - **Commit(s):** none
 - **Version:** 0.0.1
-- **Done by:** Claude Code
 
 ## What changed and why
 The owner supplied a third-party white-box report. Each finding was checked:

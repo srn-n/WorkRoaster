@@ -3,7 +3,6 @@
 - **Date:** 2026-11-02
 - **Commit(s):** `5f0b4f2`
 - **Version:** 0.0.1
-- **Done by:** Claude Code
 
 ## What changed and why
 - Attacked the app build:

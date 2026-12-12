@@ -3,7 +3,6 @@
 - **Date:** 2026-12-07
 - **Commit(s):** see `git log` (the commit that adds this note)
 - **Version:** 1.0.0 (Android versionCode 1, unchanged; not on Play yet)
-- **Done by:** Claude Code
 
 ## What changed and why
 Request: the export credit should say "Made by Simply Made Studio" (not

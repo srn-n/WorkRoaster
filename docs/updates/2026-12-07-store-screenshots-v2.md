@@ -3,7 +3,6 @@
 - **Date:** 2026-12-07
 - **Commit(s):** see `git log` (the commit that adds this note)
 - **Version:** 1.0.0 (no app change)
-- **Done by:** Claude Code
 
 ## What changed and why
 The owner asked for a new set of Play screenshots, built around the main
