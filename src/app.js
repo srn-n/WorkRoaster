@@ -447,6 +447,39 @@ function revealToggle(el, show, apply) {
 function setHeaderTransparencyVar(value) {
   const n = store.normalizeHeaderTransparency(value);
   document.documentElement.style.setProperty('--header-transparency', String(n / 100));
+  // The clearer the glass, the more the water behind it bends.
+  const ripple = document.getElementById('wr-water-ripple');
+  if (ripple) ripple.setAttribute('scale', String(Math.round(4 + (n / 100) * 14)));
+}
+
+/**
+ * Top bar "glass on water": a soft ripple that bends the page behind the
+ * bar. Only Chromium on a computer can apply an SVG filter to what's
+ * behind an element; everywhere else the bar keeps its clear glass
+ * without the ripple. Off for people who ask for less transparency.
+ */
+let waterGlassInstalled = false;
+function installWaterGlass() {
+  const root = document.documentElement;
+  const chromium = !!navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium');
+  const fine = window.matchMedia?.('(pointer: fine) and (min-width: 561px)').matches;
+  const lessGlass = window.matchMedia?.('(prefers-reduced-transparency: reduce)').matches;
+  if (!chromium || !fine || lessGlass || root.classList.contains('is-native')) return;
+  if (!document.getElementById('wr-water-glass')) {
+    const holder = document.createElement('div');
+    holder.className = 'wr-water-defs';
+    holder.setAttribute('aria-hidden', 'true');
+    holder.innerHTML = `<svg width="0" height="0" focusable="false">
+      <filter id="wr-water-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.004 0.045" numOctaves="2" seed="7" result="water"></feTurbulence>
+        <feGaussianBlur in="water" stdDeviation="2" result="calm"></feGaussianBlur>
+        <feDisplacementMap id="wr-water-ripple" in="SourceGraphic" in2="calm" scale="10" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+    </svg>`;
+    document.body.appendChild(holder);
+  }
+  root.setAttribute('data-water-glass', '');
+  setHeaderTransparencyVar(state.settings.headerTransparency);
 }
 
 const VISUAL_THEME_CHOICES = [
@@ -533,7 +566,7 @@ function themeIsDark() {
 }
 
 // Length of the switch's watery slide (styles.css, .slide-to-dark/-light).
-const THEME_SLIDE_MS = 620;
+const THEME_SLIDE_MS = 500;
 
 /** Header light/dark switch: a glass pill whose knob slides right for dark.
  *  The sun and moon marks under it show which side is which. */
@@ -3438,7 +3471,7 @@ ${(() => {
       <label for="s-header-glass">Top bar transparency</label>
       <div class="range-row">
         <span class="range-end" aria-hidden="true">Solid</span>
-        <input type="range" id="s-header-glass" min="0" max="100" step="5" value="${store.normalizeHeaderTransparency(state.settings.headerTransparency)}" aria-describedby="s-header-glass-help" aria-valuetext="${esc(headerTransparencyLabel(state.settings.headerTransparency))}">
+        <input type="range" class="water-range" id="s-header-glass" min="0" max="100" step="5" value="${store.normalizeHeaderTransparency(state.settings.headerTransparency)}" style="--level: ${store.normalizeHeaderTransparency(state.settings.headerTransparency) / 100}" aria-describedby="s-header-glass-help" aria-valuetext="${esc(headerTransparencyLabel(state.settings.headerTransparency))}">
         <span class="range-end" aria-hidden="true">Clear</span>
       </div>
       <small class="field-help" id="s-header-glass-help"><output id="s-header-glass-value" for="s-header-glass">${esc(headerTransparencyLabel(state.settings.headerTransparency))}</output>. How much of the page shows through the top bar as you scroll. Text and buttons stay readable at every setting; browsers without blur keep a solid bar.</small>
@@ -3989,6 +4022,7 @@ function render() {
   lastRenderedModal = state.modal;
   applyTheme();
   initCanvasMotion();
+  if (!waterGlassInstalled) { waterGlassInstalled = true; installWaterGlass(); }
   // Computed once and handed to both the graph and the pay-cycle history,
   // so they are guaranteed to see the same cycles and the same keys.
   const cycles = calc.groupByCycle(state.records, state.settings.payCycleLengthDays, state.settings.payCycleAnchor);
@@ -6486,6 +6520,7 @@ function wireSettingsContentEvents() {
     // Live preview while dragging; saved (once) when the slider is released.
     glass.addEventListener('input', () => {
       setHeaderTransparencyVar(glass.value);
+      glass.style.setProperty('--level', String(store.normalizeHeaderTransparency(glass.value) / 100));
       const label = headerTransparencyLabel(glass.value);
       glass.setAttribute('aria-valuetext', label);
       const out = document.getElementById('s-header-glass-value');
@@ -6617,8 +6652,9 @@ function wireEvents() {
     state.settings = { ...state.settings, theme: toDark ? 'dark' : 'light' };
     persist();
     if (motionReduced()) return render();
-    // The watery slide: the knob stretches as it travels, wobbles as it
-    // lands, and a shine sweeps across the glass (keyframes in styles.css).
+    // The watery slide: the knob's front edge sets off first and the back
+    // edge follows, so it flows across like a drop; a glint sweeps over
+    // the glass with it (styles.css).
     sw.classList.remove('slide-to-dark', 'slide-to-light');
     void sw.offsetWidth; // restart the animation on a quick second click
     sw.classList.add(toDark ? 'slide-to-dark' : 'slide-to-light');

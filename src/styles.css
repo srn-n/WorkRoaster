@@ -96,6 +96,7 @@
   --header-tint-solid: 87.5%;
   --header-glass-tint: calc(var(--header-tint-solid) - var(--header-transparency, 0.45) * 30% + var(--header-scroll-boost, 0%));
   --header-glass-highlight: rgba(255, 255, 255, 0.55);
+  --wg-light: 1;
   --header-glass-shadow: 0 10px 24px -18px rgba(23, 23, 20, 0.35);
   --header-glass-shadow-scrolled: 0 12px 28px -14px rgba(23, 23, 20, 0.42);
 
@@ -179,6 +180,7 @@
     --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.45);
     --header-tint-solid: 83.5%;
     --header-glass-highlight: rgba(255, 255, 255, 0.06);
+  --wg-light: 0;
     --header-glass-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.7);
     --header-glass-shadow-scrolled: 0 12px 30px -14px rgba(0, 0, 0, 0.78);
     --focus-ring: 0 0 0 3px rgba(199, 146, 77, 0.3);
@@ -225,6 +227,7 @@
   --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.45);
   --header-tint-solid: 83.5%;
   --header-glass-highlight: rgba(255, 255, 255, 0.06);
+  --wg-light: 0;
   --header-glass-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.7);
   --header-glass-shadow-scrolled: 0 12px 30px -14px rgba(0, 0, 0, 0.78);
   --focus-ring: 0 0 0 3px rgba(199, 146, 77, 0.3);
@@ -275,6 +278,7 @@
   --shadow-md: 0 18px 44px rgba(21, 35, 50, 0.14);
   --header-tint-solid: 87.5%;
   --header-glass-highlight: rgba(255, 255, 255, 0.6);
+  --wg-light: 1;
   --header-glass-shadow: 0 10px 24px -18px rgba(21, 35, 50, 0.35);
   --header-glass-shadow-scrolled: 0 12px 28px -14px rgba(21, 35, 50, 0.42);
   --focus-ring: 0 0 0 3px rgba(35, 104, 201, 0.26);
@@ -321,6 +325,7 @@
     --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.5);
     --header-tint-solid: 83.5%;
     --header-glass-highlight: rgba(255, 255, 255, 0.07);
+  --wg-light: 0;
     --header-glass-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
     --header-glass-shadow-scrolled: 0 12px 28px -14px rgba(0, 0, 0, 0.75);
     --focus-ring: 0 0 0 3px rgba(95, 164, 255, 0.34);
@@ -367,6 +372,7 @@
   --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.5);
   --header-tint-solid: 83.5%;
   --header-glass-highlight: rgba(255, 255, 255, 0.07);
+  --wg-light: 0;
   --header-glass-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
   --header-glass-shadow-scrolled: 0 12px 28px -14px rgba(0, 0, 0, 0.75);
   --focus-ring: 0 0 0 3px rgba(95, 164, 255, 0.34);
@@ -412,6 +418,7 @@
   --shadow-md: 0 18px 44px rgba(20, 39, 24, 0.14);
   --header-tint-solid: 87.5%;
   --header-glass-highlight: rgba(255, 255, 255, 0.6);
+  --wg-light: 1;
   --header-glass-shadow: 0 10px 24px -18px rgba(20, 39, 24, 0.35);
   --header-glass-shadow-scrolled: 0 12px 28px -14px rgba(20, 39, 24, 0.42);
   --focus-ring: 0 0 0 3px rgba(46, 125, 85, 0.26);
@@ -458,6 +465,7 @@
     --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.5);
     --header-tint-solid: 83.5%;
     --header-glass-highlight: rgba(255, 255, 255, 0.07);
+  --wg-light: 0;
     --header-glass-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
     --header-glass-shadow-scrolled: 0 12px 28px -14px rgba(0, 0, 0, 0.75);
     --focus-ring: 0 0 0 3px rgba(107, 184, 141, 0.34);
@@ -504,6 +512,7 @@
   --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.5);
   --header-tint-solid: 83.5%;
   --header-glass-highlight: rgba(255, 255, 255, 0.07);
+  --wg-light: 0;
   --header-glass-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
   --header-glass-shadow-scrolled: 0 12px 28px -14px rgba(0, 0, 0, 0.75);
   --focus-ring: 0 0 0 3px rgba(107, 184, 141, 0.34);
@@ -549,6 +558,7 @@
   --shadow-md: 0 18px 44px rgba(47, 26, 36, 0.14);
   --header-tint-solid: 87.5%;
   --header-glass-highlight: rgba(255, 255, 255, 0.6);
+  --wg-light: 1;
   --header-glass-shadow: 0 10px 24px -18px rgba(47, 26, 36, 0.35);
   --header-glass-shadow-scrolled: 0 12px 28px -14px rgba(47, 26, 36, 0.42);
   --focus-ring: 0 0 0 3px rgba(165, 65, 127, 0.26);
@@ -595,6 +605,7 @@
     --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.5);
     --header-tint-solid: 83.5%;
     --header-glass-highlight: rgba(255, 255, 255, 0.07);
+  --wg-light: 0;
     --header-glass-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
     --header-glass-shadow-scrolled: 0 12px 28px -14px rgba(0, 0, 0, 0.75);
     --focus-ring: 0 0 0 3px rgba(229, 123, 186, 0.34);
@@ -641,6 +652,7 @@
   --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.5);
   --header-tint-solid: 83.5%;
   --header-glass-highlight: rgba(255, 255, 255, 0.07);
+  --wg-light: 0;
   --header-glass-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
   --header-glass-shadow-scrolled: 0 12px 28px -14px rgba(0, 0, 0, 0.75);
   --focus-ring: 0 0 0 3px rgba(229, 123, 186, 0.34);
@@ -3471,18 +3483,17 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .theme-switch { overflow: hidden; isolation: isolate; }
 .theme-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ---- The watery slide (app.js adds .slide-to-dark / .slide-to-light
-   for THEME_SLIDE_MS): the knob stretches into a longer drop while it
-   travels, squashes and wobbles as it lands, and a glint of light
-   sweeps across the glass in the same direction. ---- */
+/* ---- The glint: while the knob flows across (app.js adds
+   .slide-to-dark / .slide-to-light for THEME_SLIDE_MS), a soft streak
+   of light sweeps over the glass in the same direction. ---- */
 .theme-switch::after {
   content: ''; position: absolute; inset: -2px; z-index: 2; pointer-events: none;
   background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0.15) 56%, transparent 70%);
   opacity: 0; transform: translateX(-110%);
 }
 .theme-switch.is-dark::after { background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0.06) 56%, transparent 70%); }
-.theme-switch.slide-to-dark::after { animation: switch-glint-right 620ms cubic-bezier(0.4, 0, 0.3, 1) both; }
-.theme-switch.slide-to-light::after { animation: switch-glint-left 620ms cubic-bezier(0.4, 0, 0.3, 1) both; }
+.theme-switch.slide-to-dark::after { animation: switch-glint-right 560ms cubic-bezier(0.33, 0, 0.2, 1) both; }
+.theme-switch.slide-to-light::after { animation: switch-glint-left 560ms cubic-bezier(0.33, 0, 0.2, 1) both; }
 @keyframes switch-glint-right {
   0% { opacity: 0; transform: translateX(-110%); }
   20% { opacity: 1; }
@@ -3494,31 +3505,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
   20% { opacity: 1; }
   80% { opacity: 1; }
   100% { opacity: 0; transform: translateX(-110%); }
-}
-
-.theme-switch.slide-to-dark .theme-switch-knob,
-.theme-switch.slide-to-light .theme-switch-knob {
-  transition: width 220ms var(--ease-standard, ease), background 320ms var(--ease-standard, ease), box-shadow 320ms var(--ease-standard, ease);
-}
-.theme-switch.slide-to-dark .theme-switch-knob { animation: knob-flow-right 620ms linear both; }
-.theme-switch.slide-to-light .theme-switch-knob { animation: knob-flow-left 620ms linear both; }
-@keyframes knob-flow-right {
-  0%   { transform: translateX(0) scale(1, 1); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
-  12%  { transform: translateX(calc(var(--sw-travel) * -0.04)) scale(0.9, 1.08); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
-  45%  { transform: translateX(calc(var(--sw-travel) * 0.6)) scale(1.5, 0.8); animation-timing-function: cubic-bezier(0.2, 0, 0.3, 1); }
-  66%  { transform: translateX(calc(var(--sw-travel) * 1.03)) scale(0.84, 1.13); animation-timing-function: ease-in-out; }
-  80%  { transform: translateX(var(--sw-travel)) scale(1.08, 0.94); animation-timing-function: ease-in-out; }
-  91%  { transform: translateX(var(--sw-travel)) scale(0.97, 1.03); animation-timing-function: ease-in-out; }
-  100% { transform: translateX(var(--sw-travel)) scale(1, 1); }
-}
-@keyframes knob-flow-left {
-  0%   { transform: translateX(var(--sw-travel)) scale(1, 1); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
-  12%  { transform: translateX(calc(var(--sw-travel) * 1.04)) scale(0.9, 1.08); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
-  45%  { transform: translateX(calc(var(--sw-travel) * 0.4)) scale(1.5, 0.8); animation-timing-function: cubic-bezier(0.2, 0, 0.3, 1); }
-  66%  { transform: translateX(calc(var(--sw-travel) * -0.03)) scale(0.84, 1.13); animation-timing-function: ease-in-out; }
-  80%  { transform: translateX(0) scale(1.08, 0.94); animation-timing-function: ease-in-out; }
-  91%  { transform: translateX(0) scale(0.97, 1.03); animation-timing-function: ease-in-out; }
-  100% { transform: translateX(0) scale(1, 1); }
 }
 
 .theme-switch-marks {
@@ -3535,8 +3521,16 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .theme-switch.is-dark .theme-switch-mark.is-moon { color: #c9cdf3; }
 
 .theme-switch-knob {
-  position: absolute; top: var(--sw-pad); left: var(--sw-pad);
-  width: var(--sw-knob); height: var(--sw-knob);
+  /* The knob is placed by its two edges (left and right), each with its
+     own timing: the edge in front sets off first and the one behind
+     follows a moment later, so the knob grows long like a drop of water
+     as it moves and rounds off again when it arrives. Plain transitions,
+     no keyframes, so the movement stays smooth from start to finish. */
+  --sw-edge-lead: 360ms cubic-bezier(0.33, 0, 0.2, 1);
+  --sw-edge-follow: 360ms cubic-bezier(0.45, 0, 0.25, 1) 120ms;
+  position: absolute; top: var(--sw-pad); bottom: var(--sw-pad);
+  left: var(--sw-pad);
+  right: calc(var(--sw-w) - 2px - var(--sw-pad) - var(--sw-knob));
   border-radius: 999px;
   display: grid; place-items: center;
   background: radial-gradient(circle at 35% 28%, #ffffff 0%, #f4f4f7 55%, #dedee6 100%);
@@ -3545,27 +3539,37 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
     0 0 0 0.5px rgba(0, 0, 0, 0.06),
     inset 0 1px 1px rgba(255, 255, 255, 0.95),
     inset 0 -1px 2px rgba(0, 0, 0, 0.08);
+  /* Going back to light: the left edge leads. */
   transition:
-    transform 440ms cubic-bezier(0.3, 1.35, 0.5, 1),
-    width 220ms var(--ease-standard, ease),
-    background 320ms var(--ease-standard, ease),
-    box-shadow 320ms var(--ease-standard, ease);
+    left var(--sw-edge-lead),
+    right var(--sw-edge-follow),
+    background 340ms var(--ease-standard, ease),
+    box-shadow 340ms var(--ease-standard, ease);
 }
 .theme-switch.is-dark .theme-switch-knob {
-  transform: translateX(var(--sw-travel));
+  left: calc(var(--sw-pad) + var(--sw-travel));
+  right: var(--sw-pad);
   background: radial-gradient(circle at 35% 28%, #4a4a54 0%, #1b1b21 55%, #0b0b0e 100%);
   box-shadow:
     0 2px 8px rgba(0, 0, 0, 0.55),
     inset 0 1px 1px rgba(255, 255, 255, 0.2),
     inset 0 -1px 2px rgba(0, 0, 0, 0.5);
+  /* Going to dark: the right edge leads. */
+  transition:
+    right var(--sw-edge-lead),
+    left var(--sw-edge-follow),
+    background 340ms var(--ease-standard, ease),
+    box-shadow 340ms var(--ease-standard, ease);
 }
-/* Pressing stretches the knob a little, like a drop of liquid. */
-.theme-switch:active .theme-switch-knob { width: calc(var(--sw-knob) + 6px); }
-.theme-switch.is-dark:active .theme-switch-knob { transform: translateX(calc(var(--sw-travel) - 6px)); }
+/* Like the other top-bar buttons: lifts a touch on hover, squeezes when
+   pressed. */
+.theme-switch { transition: background 360ms var(--ease-standard, ease), border-color 360ms var(--ease-standard, ease), box-shadow 360ms var(--ease-standard, ease), transform var(--dur-spring, 420ms) var(--ease-spring, ease); }
+.theme-switch:hover { transform: translateY(var(--hover-lift, -1px)); }
+.theme-switch:active { transform: scale(var(--press-scale, 0.96)); transition-duration: 90ms; }
 
 .theme-switch-knob .icon {
   position: absolute; width: 13px; height: 13px; stroke-width: 2.2;
-  transition: opacity 260ms var(--ease-standard, ease), transform 440ms cubic-bezier(0.3, 1.35, 0.5, 1);
+  transition: opacity 300ms var(--ease-standard, ease), transform 460ms cubic-bezier(0.33, 0, 0.2, 1);
 }
 .theme-switch-knob .knob-sun { color: #e09b14; }
 .theme-switch-knob .knob-moon { color: #eceefe; opacity: 0; transform: rotate(-90deg) scale(0.4); }
@@ -3577,10 +3581,123 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 }
 @media (prefers-reduced-motion: reduce) {
   .theme-switch, .theme-switch-knob, .theme-switch-knob .icon { transition: none; }
-  .theme-switch .theme-switch-knob, .theme-switch::after { animation: none !important; }
+  .theme-switch::after { animation: none !important; }
+  .theme-switch:hover, .theme-switch:active { transform: none; }
 }
 :root[data-motion="minimal"] .theme-switch,
 :root[data-motion="minimal"] .theme-switch-knob,
 :root[data-motion="minimal"] .theme-switch-knob .icon { transition: none; }
-:root[data-motion="minimal"] .theme-switch .theme-switch-knob,
 :root[data-motion="minimal"] .theme-switch::after { animation: none !important; }
+:root[data-motion="minimal"] .theme-switch:hover, :root[data-motion="minimal"] .theme-switch:active { transform: none; }
+
+/* ------------------------------------------------------------------ */
+/* Top bar: a pane of glass floating on water.                         */
+/* The page behind it is softly bent (a water ripple, where the        */
+/* browser can do it), lit by a bright rim and a sheen across the top  */
+/* half. The Top bar transparency slider drives all of it at once: the */
+/* clearer the setting, the less frosting, the less tint and the more  */
+/* of the ripple you see.                                              */
+/* ------------------------------------------------------------------ */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (background: color-mix(in srgb, red 50%, transparent)) {
+  .command-bar {
+    --wg-t: var(--header-transparency, 0.45);
+    --wg-blur: calc(3px + (1 - var(--wg-t)) * 15px);
+    background:
+      linear-gradient(180deg,
+        rgb(255 255 255 / calc(0.06 + var(--wg-light, 1) * 0.26)) 0%,
+        rgb(255 255 255 / calc(0.02 + var(--wg-light, 1) * 0.05)) 46%,
+        rgb(255 255 255 / 0) 54%,
+        rgb(255 255 255 / calc(0.02 + var(--wg-light, 1) * 0.06)) 100%),
+      color-mix(in srgb, var(--bg) calc(var(--header-glass-tint) - 14%), transparent);
+    -webkit-backdrop-filter: blur(var(--wg-blur)) saturate(185%) brightness(1.04);
+    backdrop-filter: blur(var(--wg-blur)) saturate(185%) brightness(1.04);
+    border-color: rgb(255 255 255 / calc(0.16 + var(--wg-light, 1) * 0.5));
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / calc(0.22 + var(--wg-light, 1) * 0.68)),
+      inset 0 -1px 0 rgb(255 255 255 / calc(0.06 + var(--wg-light, 1) * 0.34)),
+      inset 0 -12px 20px -16px rgb(255 255 255 / calc(0.12 + var(--wg-light, 1) * 0.6)),
+      var(--header-glass-shadow);
+  }
+  :root[data-scrolled] .command-bar {
+    border-color: rgb(255 255 255 / calc(0.18 + var(--wg-light, 1) * 0.5));
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / calc(0.22 + var(--wg-light, 1) * 0.68)),
+      inset 0 -1px 0 rgb(255 255 255 / calc(0.06 + var(--wg-light, 1) * 0.34)),
+      inset 0 -12px 20px -16px rgb(255 255 255 / calc(0.12 + var(--wg-light, 1) * 0.6)),
+      var(--header-glass-shadow-scrolled);
+  }
+  /* The water ripple (app.js adds data-water-glass where the browser can
+     bend what's behind an element: Chromium on a computer). */
+  :root[data-water-glass] .command-bar {
+    -webkit-backdrop-filter: url(#wr-water-glass) blur(var(--wg-blur)) saturate(185%) brightness(1.04);
+    backdrop-filter: url(#wr-water-glass) blur(var(--wg-blur)) saturate(185%) brightness(1.04);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .command-bar, :root[data-water-glass] .command-bar {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.wr-water-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* ------------------------------------------------------------------ */
+/* Settings → Top bar transparency: a water-level slider. The fill is  */
+/* the theme colour with light on its surface; the knob is a clear     */
+/* bubble. --level (0–1) is set by app.js; the fill ends under the middle
+   of the knob.                            */
+/* ------------------------------------------------------------------ */
+.range-row input[type="range"].water-range {
+  -webkit-appearance: none; appearance: none;
+  height: 30px; padding: 0; border: 0; background: transparent; box-shadow: none;
+  border-radius: 999px;
+}
+.water-range::-webkit-slider-runnable-track {
+  height: 14px; border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0) 51%) 0 0 / calc(13px + (100% - 26px) * var(--level, 0.45)) 100% no-repeat,
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 62%, white), var(--accent)) 0 0 / calc(13px + (100% - 26px) * var(--level, 0.45)) 100% no-repeat,
+    color-mix(in srgb, var(--surface-2) 55%, transparent);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 0.16),
+    inset 0 0 0 1px rgb(255 255 255 / calc(0.1 + var(--wg-light, 1) * 0.3)),
+    0 0 0 1px color-mix(in srgb, var(--text-primary) 9%, transparent);
+}
+.water-range::-moz-range-track {
+  height: 14px; border-radius: 999px; border: 0;
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.16), 0 0 0 1px color-mix(in srgb, var(--text-primary) 9%, transparent);
+}
+.water-range::-moz-range-progress {
+  height: 14px; border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0) 51%),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 62%, white), var(--accent));
+}
+.water-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 26px; height: 26px; margin-top: -6px; border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.9);
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.98) 0 16%, rgb(255 255 255 / 0.4) 38%, rgb(255 255 255 / 0.14) 70%),
+    color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow:
+    0 3px 10px rgb(0 0 0 / 0.22),
+    inset 0 -3px 6px color-mix(in srgb, var(--accent) 40%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: transform 260ms var(--ease-standard, ease);
+}
+.water-range::-moz-range-thumb {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.9);
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.98) 0 16%, rgb(255 255 255 / 0.4) 38%, rgb(255 255 255 / 0.14) 70%),
+    color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.22), inset 0 -3px 6px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.water-range:hover::-webkit-slider-thumb { transform: scale(1.06); }
+.water-range:active::-webkit-slider-thumb { transform: scale(1.12, 0.94); }
+.water-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .water-range::-webkit-slider-thumb { transition: none; } }
+:root[data-motion="minimal"] .water-range::-webkit-slider-thumb { transition: none; }
