@@ -70,7 +70,7 @@ Made in Sydney by Simply Made Studio.
 | App category | Productivity |
 | Tags | Productivity, Business, Finance (pick what Play offers) |
 | Contact email | samiiiur@yahoo.com (same as the studio's other apps; shown on the store page only) |
-| Website | https://www.simplymadestudio.net/ |
+| Website | https://work-roaster.vercel.app |
 | Privacy policy | https://www.simplymadestudio.net/privacy#workroaster |
 | Default language | English (Australia) – en-AU |
 
@@ -136,3 +136,17 @@ same themes in dark. Upload them in this order:
 Welcome to WorkRoaster! Log shifts in seconds, see every pay cycle with an estimated take-home, and export clean PDF reports. Everything stays on your phone.
 </en-AU>
 ```
+
+## Play Console status (18 Dec 2026)
+
+Saved in the Console:
+- **Create app:** WorkRoaster, `com.simplymadestudio.workroaster`, en-AU, App, Free. The installer check (automatic protection) is off, at the owner's choice.
+- **App content:** privacy policy, Ads No, sign-in nothing restricted, target audience 18+, data safety no data collected or shared, Advertising ID No, Government No, Financial none, Health none.
+- **Store settings:** category Productivity, email samiiiur@yahoo.com, website work-roaster.vercel.app.
+- **Main store listing (draft):** name, short and full description as above.
+- **Closed testing – Alpha:** all 178 countries; testers are the Google Group `testingteamsms@googlegroups.com`; feedback goes to samiiiur@yahoo.com.
+
+Left for the owner:
+- **Content rating:** tick IARC's Terms of Use. The email and "All Other App Types" are filled in. Every questionnaire answer is No, which should give Everyone / PEGI 3.
+- **Store graphics:** upload the icon, the feature graphic and the 8+8+8 screenshots.
+- **Release:** upload the AAB to a new closed-testing release, then Send for review.
