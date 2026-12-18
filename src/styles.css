@@ -3380,13 +3380,20 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .wr-reveal-in { animation: wr-reveal-in var(--motion-standard, 200ms) var(--ease-standard, ease) both; }
 .wr-reveal-out { animation: wr-reveal-out 150ms var(--ease-standard, ease) both; pointer-events: none; }
 
-/* Dialogs close the way they open: a quick sink and fade. */
+/* Dialogs close the way they open, in reverse: the window shrinks a
+   little, drops and fades (the opening grows and rises), while the
+   dimmed page behind it clears. 260ms; MODAL_CLOSE_MS in app.js waits a
+   little longer so the window is fully gone before it is removed. */
 @keyframes backdrop-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes modal-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(0.985); } }
-.modal-backdrop.is-closing { animation: backdrop-out 170ms var(--ease-standard, ease) both; pointer-events: none; }
-.modal-backdrop.is-closing .modal { animation: modal-out 170ms var(--ease-standard, ease) both; }
+@keyframes modal-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(16px) scale(0.94); }
+}
+.modal-backdrop.is-closing { animation: backdrop-out 260ms cubic-bezier(0.4, 0, 0.6, 1) both; pointer-events: none; }
+.modal-backdrop.is-closing .modal { animation: modal-out 260ms cubic-bezier(0.4, 0, 0.8, 0.6) both; }
 @media (max-width: 560px) {
-  @keyframes sheet-out { from { transform: none; } to { transform: translateY(32px); opacity: 0.4; } }
+  /* Phones: the bottom sheet sinks back down the way it came up. */
+  @keyframes sheet-out { from { transform: none; opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
   .modal-backdrop.is-closing .modal { animation-name: sheet-out; }
 }
 
@@ -3425,3 +3432,101 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
   .rate-fieldset .collapse-body, .rate-fieldset .collapse-chevron { transition: none; }
 }
 :root[data-motion="minimal"] .rate-fieldset .collapse-body { transition: none; }
+
+/* ------------------------------------------------------------------ */
+/* Header light/dark switch: a liquid-glass pill. The knob is white on */
+/* the left for light, slides right and turns black for dark. A small  */
+/* sun and moon sit underneath, one on each side.                      */
+/* ------------------------------------------------------------------ */
+.theme-switch {
+  --sw-w: 60px; --sw-h: 32px; --sw-pad: 3px;
+  --sw-knob: calc(var(--sw-h) - 2 * var(--sw-pad) - 2px);
+  --sw-travel: calc(var(--sw-w) - var(--sw-knob) - 2 * var(--sw-pad) - 2px);
+  position: relative; flex: none;
+  width: var(--sw-w); height: var(--sw-h); padding: 0;
+  border-radius: 999px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.16)),
+    color-mix(in srgb, var(--surface-2) 55%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.75),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.06),
+    0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: background 360ms var(--ease-standard, ease), border-color 360ms var(--ease-standard, ease), box-shadow 360ms var(--ease-standard, ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-switch.is-dark {
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02)),
+    rgba(18, 18, 24, 0.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.16),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.35),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.theme-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.theme-switch-marks {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 calc(var(--sw-pad) + 5px);
+  pointer-events: none;
+}
+.theme-switch-mark { display: grid; place-items: center; }
+.theme-switch-mark .icon { width: 12px; height: 12px; stroke-width: 2.2; }
+.theme-switch-mark.is-sun { color: #c98a12; }
+.theme-switch-mark.is-moon { color: #6c7196; }
+.theme-switch.is-dark .theme-switch-mark.is-sun { color: #e8b44a; opacity: 0.8; }
+.theme-switch.is-dark .theme-switch-mark.is-moon { color: #c9cdf3; }
+
+.theme-switch-knob {
+  position: absolute; top: var(--sw-pad); left: var(--sw-pad);
+  width: var(--sw-knob); height: var(--sw-knob);
+  border-radius: 999px;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 28%, #ffffff 0%, #f4f4f7 55%, #dedee6 100%);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.18),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.08);
+  transition:
+    transform 440ms cubic-bezier(0.3, 1.35, 0.5, 1),
+    width 220ms var(--ease-standard, ease),
+    background 320ms var(--ease-standard, ease),
+    box-shadow 320ms var(--ease-standard, ease);
+}
+.theme-switch.is-dark .theme-switch-knob {
+  transform: translateX(var(--sw-travel));
+  background: radial-gradient(circle at 35% 28%, #4a4a54 0%, #1b1b21 55%, #0b0b0e 100%);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.5);
+}
+/* Pressing stretches the knob a little, like a drop of liquid. */
+.theme-switch:active .theme-switch-knob { width: calc(var(--sw-knob) + 6px); }
+.theme-switch.is-dark:active .theme-switch-knob { transform: translateX(calc(var(--sw-travel) - 6px)); }
+
+.theme-switch-knob .icon {
+  position: absolute; width: 13px; height: 13px; stroke-width: 2.2;
+  transition: opacity 260ms var(--ease-standard, ease), transform 440ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.theme-switch-knob .knob-sun { color: #e09b14; }
+.theme-switch-knob .knob-moon { color: #eceefe; opacity: 0; transform: rotate(-90deg) scale(0.4); }
+.theme-switch.is-dark .theme-switch-knob .knob-sun { opacity: 0; transform: rotate(90deg) scale(0.4); }
+.theme-switch.is-dark .theme-switch-knob .knob-moon { opacity: 1; transform: none; }
+
+@media (max-width: 420px) {
+  .theme-switch { --sw-w: 54px; --sw-h: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch, .theme-switch-knob, .theme-switch-knob .icon { transition: none; }
+}
+:root[data-motion="minimal"] .theme-switch,
+:root[data-motion="minimal"] .theme-switch-knob,
+:root[data-motion="minimal"] .theme-switch-knob .icon { transition: none; }

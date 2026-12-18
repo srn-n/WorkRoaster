@@ -524,9 +524,28 @@ function brandMark() {
     </svg>`;
 }
 
+/** Dark or light as the person sees it now ('system' follows the device). */
+function themeIsDark() {
+  const t = state.settings.theme;
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  return !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+}
+
+/** Header light/dark switch: a glass pill whose knob slides right for dark.
+ *  The sun and moon marks under it show which side is which. */
+function renderThemeSwitch() {
+  const dark = themeIsDark();
+  return `<button class="theme-switch ${dark ? 'is-dark' : ''}" id="btn-theme" type="button" role="switch" aria-checked="${dark}" aria-label="Dark mode" title="${dark ? 'Switch to light mode' : 'Switch to dark mode'}">
+          <span class="theme-switch-marks" aria-hidden="true">
+            <span class="theme-switch-mark is-sun">${icon('sun')}</span>
+            <span class="theme-switch-mark is-moon">${icon('moon')}</span>
+          </span>
+          <span class="theme-switch-knob" aria-hidden="true">${icon('sun', 'knob-sun')}${icon('moon', 'knob-moon')}</span>
+        </button>`;
+}
+
 function renderHeader() {
-  const nextTheme = state.settings.theme === 'dark' ? 'light' : 'dark';
-  const themeIcon = state.settings.theme === 'dark' ? 'sun' : 'moon';
   return `
     <header class="command-bar">
       <div class="brand">
@@ -537,7 +556,7 @@ function renderHeader() {
         </div>
       </div>
       <div class="command-actions">
-        <button class="icon-btn" id="btn-theme" type="button" title="Toggle theme" aria-label="Switch to ${nextTheme} theme">${icon(themeIcon)}</button>
+        ${renderThemeSwitch()}
         <button class="btn secondary" id="btn-guide" type="button">${icon('book', 'icon-sm')}<span class="btn-label">Guide</span></button>
         ${renderNotesNavButton()}
         <button class="btn secondary" id="btn-data" type="button">${icon('download', 'icon-sm')}<span class="btn-label">Backup &amp; export</span></button>
@@ -6154,6 +6173,10 @@ async function clearAllRecords() {
 // Event wiring
 // ---------------------------------------------------------------------
 
+// The dialog close animation in styles.css (.modal-backdrop.is-closing)
+// runs 260ms; the dialog is removed just after it ends.
+const MODAL_CLOSE_MS = 290;
+
 function closeModal() {
   state.modal = null;
   state.exportRequest = null;
@@ -6166,7 +6189,7 @@ function closeModal() {
   backdrop.classList.add('is-closing');
   backdrop.inert = true;
   const at = renderCount;
-  setTimeout(() => { if (renderCount === at) render(); }, 170);
+  setTimeout(() => { if (renderCount === at) render(); }, MODAL_CLOSE_MS);
 }
 
 /**
@@ -6579,11 +6602,21 @@ function wireRecordControls(scope) {
 
 function wireEvents() {
   wireNotesEvents();
-  document.getElementById('btn-theme')?.addEventListener('click', () => {
-    const current = state.settings.theme === 'dark' ? 'light' : 'dark';
-    state.settings = { ...state.settings, theme: current };
+  document.getElementById('btn-theme')?.addEventListener('click', (e) => {
+    // Slide the knob on the switch that is on screen and change the colours
+    // straight away; the full re-render waits until the slide has finished,
+    // because it replaces the header (and would cut the slide short).
+    const sw = e.currentTarget;
+    const toDark = !themeIsDark();
+    sw.classList.toggle('is-dark', toDark);
+    sw.setAttribute('aria-checked', String(toDark));
+    sw.title = toDark ? 'Switch to light mode' : 'Switch to dark mode';
+    state.settings = { ...state.settings, theme: toDark ? 'dark' : 'light' };
     persist();
-    render();
+    if (motionReduced()) return render();
+    applyTheme();
+    const at = renderCount;
+    setTimeout(() => { if (renderCount === at) render(); }, 380);
   });
 
   document.getElementById('btn-settings')?.addEventListener('click', () => {

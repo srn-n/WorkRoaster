@@ -6,6 +6,8 @@ All notable changes to WorkRoaster are listed here.
 
 The first Google Play release.
 
+- **Light/dark switch:** the top bar's theme button is now a glass switch. Its knob slides right and turns dark for dark mode, with a small sun and moon showing which side is which.
+- **Windows close smoothly:** Settings, the Guide, Backup & export and other windows now close with the same smooth motion they open with.
 - **Exports match your theme:** PDF and JPG records now use the colours of the theme you're using, light or dark. The credit at the bottom reads *Made by Simply Made Studio*, and in a PDF the studio name is a link to simplymadestudio.net.
 - **One job? It's picked for you:** with exactly one job, every new record starts with it. Choose *No job* (or add another job) when you need something else.
 - **Salaried work without a job:** Settings → Workflow now offers the same four ways to be paid as Add job: payment amount, hourly rate, monthly fixed pay and yearly fixed pay. For a salary, set the amount and your usual days and hours there.
