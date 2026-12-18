@@ -3,33 +3,63 @@
 Everything Play Console asks for, ready to paste. The same files are in
 `C:\Working Projects\WorkRoasterApp\store\`.
 
-## Main store listing
+## Main store listing (default language: English, Australia – en-AU)
 
-**App name** (30 max)
+**App name** (30 max, 11 used)
 WorkRoaster
 
-**Short description** (80 max)
-Log your shifts and see what you earned each pay cycle. Private, no account.
+**Short description** (80 max, 80 used)
+Work hours & pay tracker: pay cycles, tax estimates, PDF reports. Fully offline.
 
-**Full description** (4,000 max, plain paragraphs, no Markdown or bullets)
+**Full description** (4,000 max, 2335 used). Plain paragraphs and • bullets, no Markdown, in the same
+style as Bouncy Calculator and Puffkin. Ordered by the key features: pay at a glance, quick logging, the four ways
+to be paid, tax estimates, reports, design, privacy.
 
-WorkRoaster is a simple, private ledger for the work you do and what it pays. Log a shift in seconds and see exactly how many hours you worked and what you earned, grouped into your pay cycles.
+```
+WorkRoaster is a simple, private work hours and pay tracker. Log a shift in seconds and see exactly what each pay cycle earned, before tax and after it, on a clean screen with nothing in the way.
 
-Add a shift with the date, start time and how long you worked, in hours and minutes. Enter what you were paid and WorkRoaster works out your real hourly rate, or set up a job with its rates and let it calculate the pay for you. Weekend and other rates, overtime after a daily limit, breaks, and monthly or yearly salaries are all supported. If you have just one job, every new shift starts with it.
+Pay at a glance
+• The current pay cycle up front: total pay, hours worked and an estimated take-home after tax
+• A bar for every shift in the cycle, plus totals, average hourly rate and number of records
+• A work calendar that marks every day worked
+• One-tap Clock in starts a live timer, and Clock out fills in the shift
 
-Your current pay cycle sits at the top: what you have earned so far, the hours you have worked, and a bar for every shift. A work calendar marks the days you worked, and the pay-cycle history keeps every earlier cycle a tap away, split by job.
+Log a shift in seconds
+• Date, start time, finish time and break; the pay is worked out automatically
+• Or enter what was actually paid and see the real hourly rate
+• Pay cycles of one week, two weeks, a month or a year, starting on any day
+• Every earlier pay cycle is kept in order, grouped by job, ready to check against a payslip
 
-Working right now? Tap Clock in to start a live timer, and Clock out fills in the shift for you. While you're clocked in, a notification counts the time up with a Clock out button, and WorkRoaster can remind you if you forget to clock out. Two home-screen widgets let you clock in with one tap and see this pay cycle at a glance.
+However the pay works
+• Four ways to be paid: hourly, per task, a monthly salary or a yearly salary
+• Saturday and Sunday rates per job, with extra loading for public holidays and overtime after a daily limit
+• Rates are saved with each record, so changing a job never rewrites past pay
+• Separate profiles for different jobs, people or pay cycles
 
-Turn on the tax estimate to see roughly what you take home each cycle, using this year's rules for Australia, the United States, the United Kingdom, South Korea, Japan, Malaysia or Bangladesh. Pick your currency, or name your own.
+Tax estimates for seven countries
+Turn on the tax estimate to see roughly what each pay cycle takes home, using this year's rules for Australia (including the Medicare levy), the United States, the United Kingdom, South Korea, Japan, Malaysia and Bangladesh. Choose a currency, or name a custom one.
 
-Export any pay cycle as a PDF, an Excel sheet or an image to check against your payslip or send to your manager. Save a full backup at any time and restore it on a new phone.
+Reports ready to share
+• Export any pay cycle as a PDF, an Excel sheet or an image, and choose exactly what goes in
+• PDF and image reports match the theme in use
+• Full backup and restore, to move everything to a new phone
 
-Keep separate profiles for different jobs or people, write quick notes, use the built-in calculator, and choose from four colour themes, each with light and dark versions. A complete guide inside the app explains every feature.
+Made to feel good
+• Four colour themes (WorkRoaster, Sky, Sage and Plum), each in light and dark
+• Clear glass design with smooth motion, or minimal motion if preferred
+• A complete built-in guide that explains every feature step by step
+• Notes, a built-in calculator, a clocked-in notification and two home-screen widgets
 
-Private by design. WorkRoaster has no internet access, no account, no ads and no tracking. Your records are stored only on your phone and leave it only when you export or back them up yourself.
+Private by design
+Works fully offline, with no internet access, no account, no ads and no tracking. Records are stored only on the phone and leave it only when exported or backed up. The less that's put out there, the less there is to lose.
 
 Made in Sydney by Simply Made Studio.
+```
+
+### Why this wording (Dec 2026)
+- The first sentence carries the search words ("work hours", "pay tracker"); "shift", "pay cycle", "tax" and
+  "payslip" each appear naturally. No keyword lists (Play's metadata policy).
+- No other brand names. Widgets and the clocked-in notification are Android-only, which is fine on Play.
 
 ## Store settings
 
@@ -39,7 +69,7 @@ Made in Sydney by Simply Made Studio.
 | Free or paid | Free |
 | App category | Productivity |
 | Tags | Productivity, Business, Finance (pick what Play offers) |
-| Contact email | The in-app feedback address (Play shows this email publicly on the listing; use a studio address here if you'd rather not show a personal one, and change `src/feedback.js` to match) |
+| Contact email | samiiiur@yahoo.com (same as the studio's other apps; shown on the store page only) |
 | Website | https://www.simplymadestudio.net/ |
 | Privacy policy | https://www.simplymadestudio.net/privacy#workroaster |
 | Default language | English (Australia) – en-AU |
@@ -50,26 +80,27 @@ Made in Sydney by Simply Made Studio.
 |---|---|---|
 | App icon | `icon-512.png` | 512 × 512 PNG |
 | Feature graphic | `feature-graphic-1024x500.png` | 1024 × 500 PNG/JPEG |
-| Phone screenshots | `screenshots/phone/01…08.png` | 1080 × 2160, 2–8 required |
-| 7-inch tablet screenshots | `screenshots/tablet-7-inch/01…08.png` | 1200 × 1920, up to 8 |
-| 10-inch tablet screenshots (covers 11-inch) | `screenshots/tablet-10-inch/01…08.png` | 2560 × 1600, up to 8 |
+| Phone screenshots | `screenshots/phone/01…08.png` | 1080 × 1920 (9:16), 2–8 |
+| 7-inch tablet screenshots | `screenshots/tablet-7-inch/01…08.png` | 1920 × 1080 (16:9), up to 8 |
+| 10-inch tablet screenshots | `screenshots/tablet-10-inch/01…08.png` | 2560 × 1440 (16:9, sides ≥ 1,080 px); also covers 11-inch tablets |
 
-Eight screenshots, each with a headline on top. The first four use the four
-themes in light (classic, sky, plum, sage) and the last four the same themes
-in dark. They use made-up sample work (a barista job with weekend rates and
-overtime, food delivery paid per task, an office salary), never real
-records. The same eight are in all three sizes, in this order:
+Play only accepts 9:16 or 16:9 screenshots (found with Puffkin, Nov 2026), so every set is exactly that.
 
-1. `01-pay-at-a-glance`: home page with this cycle's pay, hours, tax estimate, graph and Clock in (classic light)
-2. `02-log-a-shift`: adding a record (date, pay cycle, start and end) (sky light)
-3. `03-records`: a pay cycle's records grouped by job (plum light)
-4. `04-guide`: the built-in guide (sage light)
-5. `05-every-way-you-get-paid`: jobs paid hourly, per task, monthly or yearly (classic dark)
-6. `06-export`: the export dialog, choosing what goes in the file (sky dark)
-7. `07-pdf-report`: an exported PDF in plum light, opened in a PDF viewer (plum dark)
-8. `08-settings-and-themes`: Settings, Appearance with the four themes (sage dark)
+They're in the studio's house style (as Islam Everyday): a headline and one line of caption on a soft background in
+the theme's colours, with the real app screen in a phone or tablet frame. Made with made-up sample data by
+`tools/` (`scenes.mjs` → `pdf-shot.mjs` → `poster.mjs`). The first four use the four themes in light, the last four the
+same themes in dark. Upload them in this order:
 
-How they're made: `tools/README.md`.
+| # | File | Theme | Headline / caption |
+|---|---|---|---|
+| 1 | `01-pay-at-a-glance` | WorkRoaster light | Pay, at a glance / Hours, earnings and estimated tax for the current pay cycle, with one-tap clock-in. |
+| 2 | `02-log-a-shift` | Sky light | Log a shift in seconds / Date, start, finish and breaks. The pay is worked out automatically. |
+| 3 | `03-pay-cycles` | Plum light | Every pay cycle, in order / Records grouped by cycle and by job, ready to check against a payslip. |
+| 4 | `04-guide` | Sage light | A guide for every feature / Clear, step-by-step help for everything, built right in. |
+| 5 | `05-ways-to-be-paid` | WorkRoaster dark | However the pay works / Hourly, per task, monthly or yearly, with weekend and overtime rates. |
+| 6 | `06-export` | Sky dark | Export in a tap / PDF, Excel or image, with exactly the details that matter. |
+| 7 | `07-pdf-report` | Plum dark | Reports ready to share / Clean, theme-matched PDF reports for any pay cycle. |
+| 8 | `08-themes-and-settings` | Sage dark | Four themes, light and dark / Plus currency, tax estimates for seven countries, and more. |
 
 ## App content answers
 
@@ -94,6 +125,14 @@ How they're made: `tools/README.md`.
 3. **Testing → Closed testing** → create a track (e.g. "Closed testers") → **Create release** → upload `WorkRoaster-1.0.0.aab` (version 1.0.0, code 1).
    - When asked about **Play App Signing**, accept *"Let Google manage and protect your app signing key"*. Your `.signing\upload.jks` becomes the upload key.
    - Release notes: see `PLAY-STORE-UPLOAD.md`.
-4. **Testers:** add an email list (or your Google Group) and share the opt-in link.
+4. **Testers:** the studio's Google Group `testingteamsms@googlegroups.com` (the same group as the other apps), then share the opt-in link.
 5. New personal developer accounts need a **closed test with at least 12 testers opted in for 14 days in a row** before production access. Invite 15–20 so drop-outs don't reset the count.
 6. **Apply for production** when the 14 days are done, then publish.
+
+## Release notes (first release)
+
+```
+<en-AU>
+Welcome to WorkRoaster! Log shifts in seconds, see every pay cycle with an estimated take-home, and export clean PDF reports. Everything stays on your phone.
+</en-AU>
+```

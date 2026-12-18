@@ -1,5 +1,5 @@
 import { open, shot, scrollToEl, scrollToHeading, device } from './capture.mjs';
-const wide = device === 'tab10';
+const wide = device === 'tab';
 const openSettings = async (page, tab) => { await page.locator('#btn-settings').click(); await page.waitForTimeout(400); await page.locator(`.rail-tab[data-tab="${tab}"]`).click(); await page.waitForTimeout(500); };
 const run = async (opts, fn) => { const { browser, page, errors } = await open(opts); await fn(page); if (errors.length) console.log('ERR', errors); await browser.close(); };
 const only = process.argv[3];
@@ -20,7 +20,7 @@ if (want('02')) await run({ visual: 'sky' }, async (page) => {
     set('f-date', '2026-11-20'); set('f-start', '07:00'); set('f-end', '15:30'); set('f-notes', 'Opening shift, trained a new starter');
   });
   await page.waitForTimeout(400);
-  if (device === 'phone') await scrollToEl(page, '#f-date', 140);
+  if (device === 'phone') await scrollToEl(page, '#f-date', 150);
   else await scrollToHeading(page, 'add a work record', wide ? 90 : 70);
   await shot(page, '02-add-record');
 });

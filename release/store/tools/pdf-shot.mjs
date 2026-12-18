@@ -6,13 +6,13 @@ import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const DEV = { phone: { w: 360, h: 640, dsf: 3 }, tab7: { w: 600, h: 900, dsf: 2 }, tab10: { w: 1024, h: 608, dsf: 2.5 } };
+const DEV = { phone: { w: 360, h: 748, dsf: 3 }, tab: { w: 960, h: 576, dsf: 8 / 3 } };
 const device = process.argv[2] || 'phone';
 const D = DEV[device];
 const page64 = fs.readFileSync(`${HERE}/raw/pdf-page.png`).toString('base64');
 const PW = 2573, PH = 1819; // pdf-page.png size
 const crop = (x, y, w, h, outW) => { const s = outW / w; return `<div class="zoom" style="width:${outW}px;height:${Math.round(h * s)}px"><img src="data:image/png;base64,${page64}" style="width:${Math.round(PW * s)}px;left:${-Math.round(x * s)}px;top:${-Math.round(y * s)}px"></div>`; };
-const portrait = device !== 'tab10';
+const portrait = device === 'phone';
 const inner = D.w - 32;
 const body = portrait
   ? `<div class="sheet"><img src="data:image/png;base64,${page64}" style="width:${inner}px"></div>

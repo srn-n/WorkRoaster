@@ -1,43 +1,42 @@
 # WorkRoaster
 
-A simple, personal work-hours and earnings tracker. Log shifts, watch your
-hourly rate calculate itself, and see your pay laid out fortnight by
-fortnight all having with multiple profile for different paycycle.
+A simple, private work hours and pay tracker. Log shifts in seconds and see
+each pay cycle's hours, pay and estimated take-home, on the website
+([work-roaster.vercel.app](https://work-roaster.vercel.app)) or as an
+Android app.
 
-> Simple personal work tracker + earnings dashboard. Not enterprise HR
-> software, not payroll software, not an accounting tool. A complete guide section has also been added for better understanding of every feature that is currently available.
+> A personal work tracker and earnings dashboard. Not HR, payroll or
+> accounting software. A complete built-in guide explains every feature.
 
 > **Contributors:** record every change in [`docs/updates/`](docs/updates/).
 
 ## Features
 
-- **Add a shift in seconds** — date, start time, working hours & minutes,
-  pay, and it's logged. Your hourly rate is calculated automatically from
-  payment ÷ actual working time; you never type a rate in yourself.
-- **Accurate duration math** — working time is entered as hours *and*
-  minutes (e.g. `2 hr 22 m`), never as a hand-typed decimal, so a shift
-  is never accidentally treated as `2.22` hours instead of `2.3667`.
-- **Pay-cycle grouping** — records are grouped into fortnights/pay cycles
-  and ordered by each cycle's *starting* date, most recent first. A cycle
-  that starts later always outranks one that started earlier, regardless
-  of which one's end date is further away.
-- **Dashboard stats** — latest fortnight hours & pay, overall hours & pay,
-  and your overall weighted average hourly rate (total earnings ÷ total
-  hours — not an average of each day's individual rate).
-- **Insights** — your usual starting time and overall average $/hr, based
-  on everything you've logged.
-- **Configurable options** — day types and payment types are yours to
-  edit in Settings: add, rename, reorder, or retire them. An option in
-  use by existing records can't be silently deleted — it's archived
-  instead, so historical records keep showing exactly what you recorded.
-- **Backup & restore** — export a full JSON backup or a CSV of your
-  records at any time, and re-import a JSON backup later (merge with, or
-  replace, what's already there).
-- **Light & dark themes**, keyboard-accessible forms and modals, and a
-  responsive layout for desktop, tablet and phone.
-- **Your data stays on your device.** WorkTrack has no backend — records
-  live in your browser's `localStorage` and never leave it unless you
-  export them yourself.
+- **Pay at a glance:** the current pay cycle's pay, hours, a bar per shift,
+  an estimated after-tax amount and a work calendar. One-tap clock-in starts
+  a live timer.
+- **Quick logging:** date, start, finish and break, and the pay is worked
+  out. Or enter what was paid and see the real hourly rate. Durations are
+  hours *and* minutes, never a typed decimal.
+- **Four ways to be paid:** hourly, per task, monthly salary or yearly
+  salary, with Saturday/Sunday rates per job, loadings for public holidays
+  and overtime after a daily limit. Rates are saved with each record.
+- **Pay cycles:** 1 week, 2 weeks, a month or a year, from any start day;
+  history grouped by cycle and job. **Profiles** keep separate jobs or
+  people apart.
+- **Tax estimates** for Australia (with the Medicare levy), the US, the UK,
+  South Korea, Japan, Malaysia and Bangladesh, plus any currency.
+- **Exports:** PDF, Excel and JPG per pay cycle or job, choosing what goes
+  in. PDF and JPG follow the current theme. Full JSON backup and restore,
+  and CSV.
+- **Design:** four themes (WorkRoaster, Sky, Sage, Plum), each light and
+  dark; liquid-glass top bar; Bouncy, Smooth or Minimal motion. Notes and
+  a built-in calculator.
+- **Android extras:** a clocked-in notification, two home-screen widgets
+  and optional tap vibration.
+- **Private by design:** no backend, no account, no ads, no tracking. The
+  app has no internet permission. Records stay on the device unless
+  exported.
 
 ## Screenshots
 
@@ -110,7 +109,7 @@ on every push to `main`, and a signed release (`.aab` for Google Play plus an
 ## Project structure
 
 ```
-WorkTrack/
+WorkRoaster/
 ├── README.md
 ├── package.json
 ├── index.html          # entry HTML, loads src/app.js as a module
@@ -187,7 +186,7 @@ deletes history that already exists.**
 
 ## Why vanilla JavaScript (not React)?
 
-WorkTrack is a single-user, offline-first tool with one screen and a
+WorkRoaster is a single-user, offline-first tool with one screen and a
 handful of interactive pieces — a form, a list, two modals. That's well
 within what plain DOM rendering handles comfortably, so a UI framework
 would add build complexity and a dependency tree without buying much.
@@ -198,7 +197,7 @@ if you're using it, as I am, to learn: every file maps to one concern
 (`calculations.js` has no DOM code in it at all, for instance), and
 there's no framework-specific API to learn on top of the DOM itself.
 
-If WorkTrack grows more views, nested state, or multi-user features
+If WorkRoaster grows more views, nested state, or multi-user features
 later, that's the point at which React (with Vite's React plugin) would
 start paying for itself — the project structure here doesn't block that
 migration.
