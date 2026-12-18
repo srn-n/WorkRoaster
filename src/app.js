@@ -3474,8 +3474,9 @@ ${(() => {
         <div class="water-slider" style="--level: ${store.normalizeHeaderTransparency(state.settings.headerTransparency) / 100}">
           <div class="water-slider-track" aria-hidden="true">
             <div class="water-slider-fill"><span class="water-slider-body"></span><span class="water-slider-wave"></span></div>
+            <canvas class="water-slider-canvas"></canvas>
           </div>
-          <input type="range" class="water-range" id="s-header-glass" min="0" max="100" step="5" value="${store.normalizeHeaderTransparency(state.settings.headerTransparency)}" aria-describedby="s-header-glass-help" aria-valuetext="${esc(headerTransparencyLabel(state.settings.headerTransparency))}">
+          <input type="range" class="water-range" id="s-header-glass" min="0" max="100" step="1" value="${store.normalizeHeaderTransparency(state.settings.headerTransparency)}" aria-describedby="s-header-glass-help" aria-valuetext="${esc(headerTransparencyLabel(state.settings.headerTransparency))}">
         </div>
         <span class="range-end" aria-hidden="true">Clear</span>
       </div>
@@ -6645,49 +6646,149 @@ function wireRecordControls(scope) {
 }
 
 /**
- * The transparency slider's water. Moving the level left or right sloshes
- * the water in its half-full tank: the surface tilts against the move,
- * then rocks back and forth a few times until it lies flat again. A small
- * damped spring drives one number, --slosh (−1 … 1), which styles.css
- * turns into the tilt. Nothing runs while the water is still, or with
- * reduced motion.
+ * The transparency slider's water: a small 1-D water simulation drawn on a
+ * canvas inside the glass tank.
+ *
+ * The water's surface is a row of columns. Each column is a damped spring
+ * around the resting depth, and neighbouring columns pull on each other,
+ * so a bump travels along the surface as a wave and bounces off both ends
+ * of the tank. Moving the knob moves the tank's right-hand wall: pushing it
+ * left shoves the water (a wave sets off from the wall), pulling it right
+ * leaves a dip, and the tank's acceleration tips the whole surface the way
+ * water tips in a glass you move. The water's length always follows the
+ * knob exactly; only the surface lags, as real water does.
+ *
+ * The loop runs only while the water is moving. With reduced motion the
+ * water is drawn flat and never moves. If canvas isn't available, the CSS
+ * water (.water-slider-body) stays in place instead.
  */
 function wireWaterSlider(input) {
   const box = input.closest('.water-slider');
-  if (!box || motionReduced()) return;
-  let x = 0;        // tilt now
-  let v = 0;        // its speed
-  let push = 0;     // how hard the level is being moved (fades by itself)
-  let lastValue = Number(input.value);
-  let lastTime = performance.now();
-  let frame = 0;
+  const canvas = box?.querySelector('.water-slider-canvas');
+  const ctx = canvas?.getContext?.('2d');
+  if (!box || !ctx) return;
+  box.classList.add('has-canvas');
+
+  const N = 48;                 // columns across the full tank
+  const y = new Float32Array(N);  // surface offset from rest (px, + is up)
+  const v = new Float32Array(N);  // its speed
+  const STIFF = 380;            // pull back to the resting depth
+  const SPREAD = 5200;          // pull between neighbours: wave speed
+  const DAMP = 1.5;             // how fast the waves die down
+  const VISC = 28;              // smooths out small, choppy ripples
+  const TIP = 0.016;            // how far acceleration tips the surface
+  const SHOVE = 0.030;          // how hard the moving wall shoves the water
+  const still = motionReduced();
+
+  let W = 0, H = 0, dpr = 1, rest = 0, maxUp = 0, maxDown = 0;
+  let colours = null;
+  let wallX = 0, wallV = 0, prevWallV = 0;
+  let frame = 0, last = 0, quietFor = 0;
+
+  const knobX = () => {
+    const level = (Number(input.value) - Number(input.min || 0)) / ((Number(input.max || 100) - Number(input.min || 0)) || 1);
+    return H / 2 + (W - H) * level;
+  };
+  const readColours = () => {
+    const cs = getComputedStyle(box);
+    const accent = cssColorToRgba(cs.getPropertyValue('--accent').trim() || '#888') || [136, 136, 136, 1];
+    const light = parseFloat(cs.getPropertyValue('--wg-light')) || 0;
+    const mix = (c, t) => c.slice(0, 3).map((n) => Math.round(n + (255 - n) * t));
+    colours = { deep: `rgb(${accent.slice(0, 3).join(',')})`, shallow: `rgb(${mix(accent, 0.38).join(',')})`, rim: `rgba(255,255,255,${0.45 + light * 0.3})`, glow: 'rgba(255,255,255,0.22)' };
+  };
+  const size = () => {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return false;
+    dpr = Math.min(3, window.devicePixelRatio || 1);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    rest = H * 0.6;             // water fills 60% of the tank's height
+    maxUp = H - rest - 0.8;     // it may reach (almost) the top...
+    maxDown = rest - 2;         // ...or dip close to the bottom
+    wallX = knobX();
+    return true;
+  };
+
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const end = Math.max(0, wallX);
+    if (end <= 0.5) return;
+    // Surface points: the columns are spread over the water's length.
+    const pts = [];
+    for (let i = 0; i < N; i += 1) pts.push([(i / (N - 1)) * end, H - rest - y[i]]);
+    const surface = () => {
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < N - 1; i += 1) {
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+        ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+      }
+      ctx.lineTo(pts[N - 1][0], pts[N - 1][1]);
+    };
+    const g = ctx.createLinearGradient(0, 0, end, 0);
+    g.addColorStop(0, colours.shallow); g.addColorStop(1, colours.deep);
+    ctx.beginPath(); surface(); ctx.lineTo(end, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fillStyle = g; ctx.fill();
+    // Light caught just under the surface, then the bright surface line.
+    ctx.save(); ctx.clip();
+    ctx.beginPath(); surface(); ctx.lineWidth = 4; ctx.strokeStyle = colours.glow; ctx.translate(0, 2.2); ctx.stroke();
+    ctx.restore();
+    ctx.beginPath(); surface(); ctx.lineWidth = 1.2; ctx.strokeStyle = colours.rim; ctx.stroke();
+  };
+
   const step = (now) => {
-    const dt = Math.min(0.032, (now - lastTime) / 1000 || 0.016);
-    lastTime = now;
-    push *= Math.exp(-dt * 7);
-    // Water lags behind the move, then swings past flat and back: a soft
-    // spring with little damping, like a real slosh.
-    const k = 90, c = 3.2;
-    v += (-k * (x - push) - c * v) * dt;
-    x += v * dt;
-    box.style.setProperty('--slosh', Math.max(-1, Math.min(1, x)).toFixed(3));
-    if (Math.abs(x) < 0.004 && Math.abs(v) < 0.02 && Math.abs(push) < 0.004) {
-      box.style.setProperty('--slosh', '0');
-      frame = 0;
-      return;
+    const dt = Math.min(1 / 30, (now - last) / 1000 || 1 / 60);
+    last = now;
+    // The wall follows the knob exactly; its speed and acceleration drive
+    // the water.
+    const target = knobX();
+    wallV = (target - wallX) / dt;
+    const accel = (wallV - prevWallV) / dt;
+    prevWallV = wallV;
+    wallX = target;
+    const len = Math.max(1, wallX);
+    // Sub-steps keep the stiff springs stable.
+    const sub = 4, h = dt / sub;
+    for (let s = 0; s < sub; s += 1) {
+      for (let i = 0; i < N; i += 1) {
+        const left = i > 0 ? y[i - 1] : y[i];       // the ends are walls:
+        const right = i < N - 1 ? y[i + 1] : y[i];  // waves bounce back
+        const lap = left + right - 2 * y[i];
+        const pos = i / (N - 1) - 0.5;                // −0.5 left … 0.5 right
+        const vl = i > 0 ? v[i - 1] : v[i];
+        const vr = i < N - 1 ? v[i + 1] : v[i];
+        let a = -STIFF * y[i] + SPREAD * lap / Math.max(1, (len / 120) ** 2) - DAMP * v[i] + VISC * (vl + vr - 2 * v[i]);
+        // Tank accelerating right: water piles up on the left.
+        a += -accel * TIP * pos * 2;
+        v[i] += a * h;
+      }
+      // The moving wall shoves (or leaves) the water next to it.
+      v[N - 1] += -wallV * SHOVE * 60 * h * 6;
+      v[N - 2] += -wallV * SHOVE * 60 * h * 3;
+      for (let i = 0; i < N; i += 1) {
+        y[i] += v[i] * h;
+        if (y[i] > maxUp) { y[i] = maxUp; v[i] *= -0.3; }
+        if (y[i] < -maxDown) { y[i] = -maxDown; v[i] *= -0.3; }
+      }
     }
+    // Keep the amount of water the same (no drift up or down).
+    let mean = 0; for (let i = 0; i < N; i += 1) mean += y[i];
+    mean /= N; for (let i = 0; i < N; i += 1) y[i] -= mean;
+    draw();
+    let energy = 0; for (let i = 0; i < N; i += 1) energy += Math.abs(y[i]) + Math.abs(v[i]) * 0.05;
+    quietFor = energy < 0.05 && Math.abs(wallV) < 0.5 ? quietFor + dt : 0;
+    if (quietFor > 0.25) { y.fill(0); v.fill(0); draw(); frame = 0; return; }
     frame = requestAnimationFrame(step);
   };
-  input.addEventListener('input', () => {
-    const now = performance.now();
-    const value = Number(input.value);
-    const dt = Math.max(16, now - lastTime) / 1000;
-    // Moving right makes the water pile up at the back (left) end.
-    const speed = (value - lastValue) / dt;
-    push = Math.max(-0.9, Math.min(0.9, push - speed / 220));
-    lastValue = value;
-    if (!frame) { lastTime = now; frame = requestAnimationFrame(step); }
-  });
+  const kick = () => {
+    if (still) { wallX = knobX(); draw(); return; }
+    if (!frame) { last = performance.now(); prevWallV = 0; frame = requestAnimationFrame(step); }
+  };
+
+  // First draw once the modal is laid out; redraw on size or theme change.
+  requestAnimationFrame(() => { if (size()) { readColours(); draw(); } });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (size()) { readColours(); draw(); } }).observe(canvas);
+  input.addEventListener('input', kick);
 }
 
 function wireEvents() {

@@ -32,23 +32,37 @@ The owner asked for three things.
      clearer glass ripples more.
    - Other browsers, phones and the app keep the glass look without the
      ripple. Asking for reduced transparency gives a solid bar.
-3. **Top bar transparency slider: a half-full water tank.** The owner
-   picked the capsule knob, made transparent.
-   - A first try with a wavy edge and ripple lines was rejected. He wants
-     real water: not filled to the top, with air above it so it can
-     slosh when pushed left or right.
-   - The track is a 16px glass tank. The water fills it to `--level` (how
-     far along) but leaves 6.5px of air on top (`--headroom`).
-   - Its surface is a straight line drawn with `clip-path`, plus a thin
-     bright meniscus line. `--slosh` (−1…1) lifts one end and drops the
-     other by up to 5px (`--slosh-px`).
-   - `wireWaterSlider()` turns the drag speed into `--slosh` with a soft,
-     lightly damped spring (k 90, c 3.2). The water tips against the move,
-     rocks past flat and back a few times, then lies still, and the loop
-     stops.
-   - No waves, no overshoot along the length. Nothing moves with reduced or
-     minimal motion.
+3. **Top bar transparency slider: a half-full water tank with real waves.**
+   - The owner picked the capsule knob, made transparent. He rejected a
+     wavy-edge look, then asked for real water in a tank: not filled to
+     the top, sloshing in the air above it, with real waves. He also found
+     the water lagged behind the knob when moved fast.
+   - The track is a 16px glass tank. The water fills 60% of its height,
+     up to the knob.
+   - `wireWaterSlider()` draws it on a `<canvas>` with a 1-D height-field
+     simulation of 48 surface columns:
+     - each column is a damped spring around rest (`STIFF`, `DAMP`);
+     - neighbours pull on each other, so a bump travels as a wave
+       (`SPREAD`) and bounces off both ends;
+     - a viscosity term on the speed (`VISC`) keeps the waves smooth
+       rather than choppy;
+     - the knob is the tank's right-hand wall. Its speed shoves or leaves
+       the water next to it (`SHOVE`), and its acceleration tips the whole
+       surface (`TIP`);
+     - it runs 4 sub-steps per frame for stability, keeps the volume
+       constant, and clamps the surface inside the tank;
+     - the loop stops once the water is still.
+   - The water's length follows the knob exactly (no transition). Only the
+     surface lags.
+   - The slider step is now 1 (it was 5), so the knob and water move
+     smoothly. Any whole percentage is saved.
+   - With reduced or minimal motion the water is drawn flat and doesn't
+     move. Without canvas, the CSS water (`.water-slider-body`, tilting
+     surface) is used instead.
    - The top bar still changes live while you drag.
+4. **Theme switch hover shade.** Like the other top-bar buttons, it now
+   changes shade on hover (a `--surface-3` tint as an inset shadow, and a
+   stronger border), as well as lifting.
 
 ## Checked
 - `npm test`: 123 pass. `npm run build`: OK. No page errors.
