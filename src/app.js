@@ -6645,35 +6645,34 @@ function wireRecordControls(scope) {
 }
 
 /**
- * The transparency slider's water: pushing the level left or right makes
- * the water lean the other way and its edge ripple harder; when it stops,
- * it jiggles back to rest. A small damped spring drives one number,
- * --slosh (−1 … 1), on the slider; styles.css turns it into the lean and
- * the ripple. Nothing runs while the water is still, or with reduced motion.
+ * The transparency slider's water. Moving the level left or right sloshes
+ * the water in its half-full tank: the surface tilts against the move,
+ * then rocks back and forth a few times until it lies flat again. A small
+ * damped spring drives one number, --slosh (−1 … 1), which styles.css
+ * turns into the tilt. Nothing runs while the water is still, or with
+ * reduced motion.
  */
 function wireWaterSlider(input) {
   const box = input.closest('.water-slider');
   if (!box || motionReduced()) return;
-  let x = 0;        // slosh now
+  let x = 0;        // tilt now
   let v = 0;        // its speed
-  let push = 0;     // how hard the level is being moved (decays by itself)
+  let push = 0;     // how hard the level is being moved (fades by itself)
   let lastValue = Number(input.value);
   let lastTime = performance.now();
   let frame = 0;
   const step = (now) => {
     const dt = Math.min(0.032, (now - lastTime) / 1000 || 0.016);
     lastTime = now;
-    push *= Math.exp(-dt * 6);
-    // Spring towards the push (water lags behind the movement), damped so
-    // it wobbles two or three times before it settles.
-    const k = 140, c = 5.5;
+    push *= Math.exp(-dt * 7);
+    // Water lags behind the move, then swings past flat and back: a soft
+    // spring with little damping, like a real slosh.
+    const k = 90, c = 3.2;
     v += (-k * (x - push) - c * v) * dt;
     x += v * dt;
-    box.style.setProperty('--slosh', x.toFixed(3));
-    box.style.setProperty('--slosh-abs', Math.min(1, Math.abs(x)).toFixed(3));
-    if (Math.abs(x) < 0.002 && Math.abs(v) < 0.01 && Math.abs(push) < 0.002) {
+    box.style.setProperty('--slosh', Math.max(-1, Math.min(1, x)).toFixed(3));
+    if (Math.abs(x) < 0.004 && Math.abs(v) < 0.02 && Math.abs(push) < 0.004) {
       box.style.setProperty('--slosh', '0');
-      box.style.setProperty('--slosh-abs', '0');
       frame = 0;
       return;
     }
@@ -6683,10 +6682,9 @@ function wireWaterSlider(input) {
     const now = performance.now();
     const value = Number(input.value);
     const dt = Math.max(16, now - lastTime) / 1000;
-    // Moving right pushes the water back to the left (negative), and the
-    // other way round; faster moves push harder.
+    // Moving right makes the water pile up at the back (left) end.
     const speed = (value - lastValue) / dt;
-    push = Math.max(-1, Math.min(1, push - speed / 180));
+    push = Math.max(-0.9, Math.min(0.9, push - speed / 220));
     lastValue = value;
     if (!frame) { lastTime = now; frame = requestAnimationFrame(step); }
   });

@@ -32,25 +32,22 @@ The owner asked for three things.
      clearer glass ripples more.
    - Other browsers, phones and the app keep the glass look without the
      ripple. Asking for reduced transparency gives a solid bar.
-3. **Top bar transparency slider: it fills with water.** The owner picked
-   the capsule knob, made transparent, and asked for the fill to behave
-   like real water: pushed left and right, it should wave and jiggle.
-   - The knob is an upright clear glass capsule (`::-webkit-slider-thumb`
-     / `::-moz-range-thumb`).
-   - The water is drawn under the real `<input type="range">`, whose own
-     track is invisible: `.water-slider`, `-track`, `-fill`, `-body` and
-     `-wave`.
-   - `--level` (0–1) sets how far the water fills. The fill runs after the
-     knob on a spring curve (`linear()` easing), overshoots it and rocks
-     back.
-   - `wireWaterSlider()` turns the speed of the drag into `--slosh`
-     (−1…1) with a damped spring (k 140, c 5.5). The water then leans
-     against the push (skew, up to 38°), its edge waves grow, and a line of
-     ripples along the surface swells.
-   - It jiggles two or three times after you stop, and the loop stops when
-     the water is still.
-   - The gentle edge and surface flow stop with reduced or minimal motion,
-     and the spring isn't started then either.
+3. **Top bar transparency slider: a half-full water tank.** The owner
+   picked the capsule knob, made transparent.
+   - A first try with a wavy edge and ripple lines was rejected. He wants
+     real water: not filled to the top, with air above it so it can
+     slosh when pushed left or right.
+   - The track is a 16px glass tank. The water fills it to `--level` (how
+     far along) but leaves 6.5px of air on top (`--headroom`).
+   - Its surface is a straight line drawn with `clip-path`, plus a thin
+     bright meniscus line. `--slosh` (−1…1) lifts one end and drops the
+     other by up to 5px (`--slosh-px`).
+   - `wireWaterSlider()` turns the drag speed into `--slosh` with a soft,
+     lightly damped spring (k 90, c 3.2). The water tips against the move,
+     rocks past flat and back a few times, then lies still, and the loop
+     stops.
+   - No waves, no overshoot along the length. Nothing moves with reduced or
+     minimal motion.
    - The top bar still changes live while you drag.
 
 ## Checked
