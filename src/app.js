@@ -3471,7 +3471,12 @@ ${(() => {
       <label for="s-header-glass">Top bar transparency</label>
       <div class="range-row">
         <span class="range-end" aria-hidden="true">Solid</span>
-        <input type="range" class="water-range" id="s-header-glass" min="0" max="100" step="5" value="${store.normalizeHeaderTransparency(state.settings.headerTransparency)}" style="--level: ${store.normalizeHeaderTransparency(state.settings.headerTransparency) / 100}" aria-describedby="s-header-glass-help" aria-valuetext="${esc(headerTransparencyLabel(state.settings.headerTransparency))}">
+        <div class="water-slider" style="--level: ${store.normalizeHeaderTransparency(state.settings.headerTransparency) / 100}">
+          <div class="water-slider-track" aria-hidden="true">
+            <div class="water-slider-fill"><span class="water-slider-body"></span><span class="water-slider-wave"></span></div>
+          </div>
+          <input type="range" class="water-range" id="s-header-glass" min="0" max="100" step="5" value="${store.normalizeHeaderTransparency(state.settings.headerTransparency)}" aria-describedby="s-header-glass-help" aria-valuetext="${esc(headerTransparencyLabel(state.settings.headerTransparency))}">
+        </div>
         <span class="range-end" aria-hidden="true">Clear</span>
       </div>
       <small class="field-help" id="s-header-glass-help"><output id="s-header-glass-value" for="s-header-glass">${esc(headerTransparencyLabel(state.settings.headerTransparency))}</output>. How much of the page shows through the top bar as you scroll. Text and buttons stay readable at every setting; browsers without blur keep a solid bar.</small>
@@ -6517,10 +6522,11 @@ function wireSettingsContentEvents() {
   );
   const glass = document.getElementById('s-header-glass');
   if (glass) {
+    wireWaterSlider(glass);
     // Live preview while dragging; saved (once) when the slider is released.
     glass.addEventListener('input', () => {
       setHeaderTransparencyVar(glass.value);
-      glass.style.setProperty('--level', String(store.normalizeHeaderTransparency(glass.value) / 100));
+      glass.closest('.water-slider')?.style.setProperty('--level', String(store.normalizeHeaderTransparency(glass.value) / 100));
       const label = headerTransparencyLabel(glass.value);
       glass.setAttribute('aria-valuetext', label);
       const out = document.getElementById('s-header-glass-value');
@@ -6636,6 +6642,54 @@ function wireRecordControls(scope) {
   scope.querySelectorAll('[data-job-export]').forEach((b) =>
     b.addEventListener('click', () => requestJobExport(b.dataset.jobExport, b.dataset.cycleKey, b.dataset.jobKey))
   );
+}
+
+/**
+ * The transparency slider's water: pushing the level left or right makes
+ * the water lean the other way and its edge ripple harder; when it stops,
+ * it jiggles back to rest. A small damped spring drives one number,
+ * --slosh (−1 … 1), on the slider; styles.css turns it into the lean and
+ * the ripple. Nothing runs while the water is still, or with reduced motion.
+ */
+function wireWaterSlider(input) {
+  const box = input.closest('.water-slider');
+  if (!box || motionReduced()) return;
+  let x = 0;        // slosh now
+  let v = 0;        // its speed
+  let push = 0;     // how hard the level is being moved (decays by itself)
+  let lastValue = Number(input.value);
+  let lastTime = performance.now();
+  let frame = 0;
+  const step = (now) => {
+    const dt = Math.min(0.032, (now - lastTime) / 1000 || 0.016);
+    lastTime = now;
+    push *= Math.exp(-dt * 6);
+    // Spring towards the push (water lags behind the movement), damped so
+    // it wobbles two or three times before it settles.
+    const k = 140, c = 5.5;
+    v += (-k * (x - push) - c * v) * dt;
+    x += v * dt;
+    box.style.setProperty('--slosh', x.toFixed(3));
+    box.style.setProperty('--slosh-abs', Math.min(1, Math.abs(x)).toFixed(3));
+    if (Math.abs(x) < 0.002 && Math.abs(v) < 0.01 && Math.abs(push) < 0.002) {
+      box.style.setProperty('--slosh', '0');
+      box.style.setProperty('--slosh-abs', '0');
+      frame = 0;
+      return;
+    }
+    frame = requestAnimationFrame(step);
+  };
+  input.addEventListener('input', () => {
+    const now = performance.now();
+    const value = Number(input.value);
+    const dt = Math.max(16, now - lastTime) / 1000;
+    // Moving right pushes the water back to the left (negative), and the
+    // other way round; faster moves push harder.
+    const speed = (value - lastValue) / dt;
+    push = Math.max(-1, Math.min(1, push - speed / 180));
+    lastValue = value;
+    if (!frame) { lastTime = now; frame = requestAnimationFrame(step); }
+  });
 }
 
 function wireEvents() {

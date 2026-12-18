@@ -32,13 +32,26 @@ The owner asked for three things.
      clearer glass ripples more.
    - Other browsers, phones and the app keep the glass look without the
      ripple. Asking for reduced transparency gives a solid bar.
-3. **Top bar transparency slider.** He didn't pick a design. I took
-   "level with water" to mean option B, the water level.
-   - The fill is the theme colour with light on its surface. The knob is a
-     clear bubble. `--level` (0–1) is set as you drag, and the fill ends
-     under the middle of the knob.
+3. **Top bar transparency slider: it fills with water.** The owner picked
+   the capsule knob, made transparent, and asked for the fill to behave
+   like real water: pushed left and right, it should wave and jiggle.
+   - The knob is an upright clear glass capsule (`::-webkit-slider-thumb`
+     / `::-moz-range-thumb`).
+   - The water is drawn under the real `<input type="range">`, whose own
+     track is invisible: `.water-slider`, `-track`, `-fill`, `-body` and
+     `-wave`.
+   - `--level` (0–1) sets how far the water fills. The fill runs after the
+     knob on a spring curve (`linear()` easing), overshoots it and rocks
+     back.
+   - `wireWaterSlider()` turns the speed of the drag into `--slosh`
+     (−1…1) with a damped spring (k 140, c 5.5). The water then leans
+     against the push (skew, up to 38°), its edge waves grow, and a line of
+     ripples along the surface swells.
+   - It jiggles two or three times after you stop, and the loop stops when
+     the water is still.
+   - The gentle edge and surface flow stop with reduced or minimal motion,
+     and the spring isn't started then either.
    - The top bar still changes live while you drag.
-   - Firefox gets the same look through `::-moz-range-*`.
 
 ## Checked
 - `npm test`: 123 pass. `npm run build`: OK. No page errors.
