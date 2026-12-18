@@ -12,10 +12,16 @@
   - In light mode the knob is white and sits on the left. In dark mode it
     slides right and turns black. A small sun (left) and moon (right) sit
     under the knob, and the knob shows the current one.
-  - The knob moves on a spring and stretches slightly while pressed.
-    Transitions are off when motion is reduced or set to minimal.
-  - Clicking it flips the colours at once. The full re-render waits 380ms
-    so the slide isn't cut short.
+  - Watery slide (owner's follow-up). Clicking adds `.slide-to-dark` or
+    `.slide-to-light` for 620ms (`THEME_SLIDE_MS`):
+    - the knob stretches to 1.5× wide mid-travel, overshoots slightly,
+      squashes and wobbles twice as it lands (`knob-flow-right`/`-left`);
+    - a glint sweeps across the glass in the same direction
+      (`switch-glint-*`);
+    - it also stretches a little while pressed.
+    All of this is off when motion is reduced or set to minimal.
+  - Clicking it flips the colours at once. The full re-render waits until
+    the slide ends (660ms), so the slide isn't cut short.
   - "Follow device" now counts as whatever the device shows. Before, the
     first click could set dark while the page was already dark.
 - **Dialog closing.** The owner asked for Settings and the other top-bar

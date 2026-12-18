@@ -532,6 +532,9 @@ function themeIsDark() {
   return !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
 }
 
+// Length of the switch's watery slide (styles.css, .slide-to-dark/-light).
+const THEME_SLIDE_MS = 620;
+
 /** Header light/dark switch: a glass pill whose knob slides right for dark.
  *  The sun and moon marks under it show which side is which. */
 function renderThemeSwitch() {
@@ -6614,9 +6617,14 @@ function wireEvents() {
     state.settings = { ...state.settings, theme: toDark ? 'dark' : 'light' };
     persist();
     if (motionReduced()) return render();
+    // The watery slide: the knob stretches as it travels, wobbles as it
+    // lands, and a shine sweeps across the glass (keyframes in styles.css).
+    sw.classList.remove('slide-to-dark', 'slide-to-light');
+    void sw.offsetWidth; // restart the animation on a quick second click
+    sw.classList.add(toDark ? 'slide-to-dark' : 'slide-to-light');
     applyTheme();
     const at = renderCount;
-    setTimeout(() => { if (renderCount === at) render(); }, 380);
+    setTimeout(() => { if (renderCount === at) render(); }, THEME_SLIDE_MS + 40);
   });
 
   document.getElementById('btn-settings')?.addEventListener('click', () => {
