@@ -5,8 +5,8 @@ Everything Play Console asks for, ready to paste. The same files are in
 
 ## Main store listing (default language: English, Australia – en-AU)
 
-**App name** (30 max, 11 used)
-WorkRoaster
+**App name** (30 max, 27 used)
+WorkRoaster: Track your pay
 
 **Short description** (80 max, 80 used)
 Work hours & pay tracker: pay cycles, tax estimates, PDF reports. Fully offline.
@@ -137,16 +137,13 @@ Welcome to WorkRoaster! Log shifts in seconds, see every pay cycle with an estim
 </en-AU>
 ```
 
-## Play Console status (18 Dec 2026)
+## Play Console status (24 Dec 2026)
 
-Saved in the Console:
+Everything is saved in the Console and Google's quick checks passed:
 - **Create app:** WorkRoaster, `com.simplymadestudio.workroaster`, en-AU, App, Free. The installer check (automatic protection) is off, at the owner's choice.
-- **App content:** privacy policy, Ads No, sign-in nothing restricted, target audience 18+, data safety no data collected or shared, Advertising ID No, Government No, Financial none, Health none.
+- **App content:** all declarations complete. Privacy policy, Ads No, sign-in nothing restricted, target audience 18+, data safety no data collected or shared, Advertising ID No, Government No, Financial none, Health none. Content rating: Everyone / PEGI 3 / 3+.
 - **Store settings:** category Productivity, email samiiiur@yahoo.com, website work-roaster.vercel.app.
-- **Main store listing (draft):** name, short and full description as above.
-- **Closed testing – Alpha:** all 178 countries; testers are the Google Group `testingteamsms@googlegroups.com`; feedback goes to samiiiur@yahoo.com.
+- **Main store listing:** name, descriptions, icon, feature graphic and 8+8+8 screenshots in order 01–08.
+- **Closed testing – Alpha:** release 1 (1.0.0); all 178 countries; testers are the Google Group `testingteamsms@googlegroups.com`; feedback goes to samiiiur@yahoo.com.
 
-Left for the owner:
-- **Content rating:** tick IARC's Terms of Use. The email and "All Other App Types" are filled in. Every questionnaire answer is No, which should give Everyone / PEGI 3.
-- **Store graphics:** upload the icon, the feature graphic and the 8+8+8 screenshots.
-- **Release:** upload the AAB to a new closed-testing release, then Send for review.
+Next: the owner presses **Submit for review** in Publishing overview. After approval, share the opt-in link. Version code 1 is used, so the next upload is 1.0.1 / code 2.
