@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launch screen colours, one set per theme: page, text, muted, accent.
+         Same values as src/styles.css (a unit test compares them). -->
+    <color name="launch_classic_light_bg">#F3EEE5</color>
+    <color name="launch_classic_light_ink">#17181A</color>
+    <color name="launch_classic_light_muted">#62656A</color>
+    <color name="launch_classic_light_accent">#9A682B</color>
+    <color name="launch_classic_dark_bg">#171614</color>
+    <color name="launch_classic_dark_ink">#F2F0EA</color>
+    <color name="launch_classic_dark_muted">#9A9DA1</color>
+    <color name="launch_classic_dark_accent">#C7924D</color>
+    <color name="launch_sky_light_bg">#E8F1FB</color>
+    <color name="launch_sky_light_ink">#10171E</color>
+    <color name="launch_sky_light_muted">#535E6A</color>
+    <color name="launch_sky_light_accent">#2368C9</color>
+    <color name="launch_sky_dark_bg">#0A1119</color>
+    <color name="launch_sky_dark_ink">#ECF1F7</color>
+    <color name="launch_sky_dark_muted">#8E99A7</color>
+    <color name="launch_sky_dark_accent">#5FA4FF</color>
+    <color name="launch_sage_light_bg">#E9F4EA</color>
+    <color name="launch_sage_light_ink">#101812</color>
+    <color name="launch_sage_light_muted">#536055</color>
+    <color name="launch_sage_light_accent">#2E7D55</color>
+    <color name="launch_sage_dark_bg">#0A130C</color>
+    <color name="launch_sage_dark_ink">#ECF2ED</color>
+    <color name="launch_sage_dark_muted">#8E9C90</color>
+    <color name="launch_sage_dark_accent">#6BB88D</color>
+    <color name="launch_plum_light_bg">#FAECF2</color>
+    <color name="launch_plum_light_ink">#1C1317</color>
+    <color name="launch_plum_light_muted">#68585F</color>
+    <color name="launch_plum_light_accent">#A5417F</color>
+    <color name="launch_plum_dark_bg">#170D12</color>
+    <color name="launch_plum_dark_ink">#F6EEF1</color>
+    <color name="launch_plum_dark_muted">#A4929A</color>
+    <color name="launch_plum_dark_accent">#E57BBA</color>
+
+    <!-- "Match system": light here, dark in values-night. -->
+    <color name="launch_classic_bg">@color/launch_classic_light_bg</color>
+    <color name="launch_classic_ink">@color/launch_classic_light_ink</color>
+    <color name="launch_classic_muted">@color/launch_classic_light_muted</color>
+    <color name="launch_classic_accent">@color/launch_classic_light_accent</color>
+    <color name="launch_sky_bg">@color/launch_sky_light_bg</color>
+    <color name="launch_sky_ink">@color/launch_sky_light_ink</color>
+    <color name="launch_sky_muted">@color/launch_sky_light_muted</color>
+    <color name="launch_sky_accent">@color/launch_sky_light_accent</color>
+    <color name="launch_sage_bg">@color/launch_sage_light_bg</color>
+    <color name="launch_sage_ink">@color/launch_sage_light_ink</color>
+    <color name="launch_sage_muted">@color/launch_sage_light_muted</color>
+    <color name="launch_sage_accent">@color/launch_sage_light_accent</color>
+    <color name="launch_plum_bg">@color/launch_plum_light_bg</color>
+    <color name="launch_plum_ink">@color/launch_plum_light_ink</color>
+    <color name="launch_plum_muted">@color/launch_plum_light_muted</color>
+    <color name="launch_plum_accent">@color/launch_plum_light_accent</color>
+    <bool name="launch_light_bars">true</bool>
+</resources>

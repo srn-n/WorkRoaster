@@ -119,7 +119,7 @@ WorkRoaster/
 │   ├── storage.js       # localStorage load/save, migration, backup/CSV
 │   ├── settings.js      # configurable option-list logic (day/payment types)
 │   └── styles.css       # design tokens + component styles, light & dark
-├── assets/               # app icon + splash sources for the Android app
+├── assets/               # app icon sources for the Android app
 ├── android/              # Android (Capacitor) project
 ├── capacitor.config.json
 └── docs/

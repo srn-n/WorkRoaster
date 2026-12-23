@@ -4,6 +4,8 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
 import android.view.Window;
+import android.webkit.WebView;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Plugin;
@@ -29,6 +31,45 @@ public class BarsPlugin extends Plugin {
     /** Whether the page is dark (light status-bar icons), or null if unknown. */
     private Boolean lastDark = null;
 
+    /** Start in the theme used last time instead of the phone's light/dark
+     *  look (which Capacitor's SystemBars paints first). */
+    @Override
+    public void load() {
+        super.load();
+        lastColor = LaunchTheme.pageColor(getContext());
+        lastDark = LaunchTheme.isDark(getContext());
+    }
+
+    /**
+     * Called once by the page when its first screen is rendered. Resolves when
+     * that screen can really be drawn and the launch screen has been let go,
+     * which is the page's cue to start its loading animation.
+     */
+    @PluginMethod
+    public void ready(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            final boolean[] done = { false };
+            final Runnable show = () -> {
+                if (done[0]) return;
+                done[0] = true;
+                if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).showPage();
+                call.resolve();
+            };
+            ViewCompat.requestApplyInsets(getActivity().getWindow().getDecorView());
+            bridge.getWebView().postVisualStateCallback(1, new WebView.VisualStateCallback() {
+                @Override
+                public void onComplete(long requestId) {
+                    show.run();
+                }
+            });
+            bridge.getWebView().postDelayed(show, 600);
+        });
+    }
+
+    void repaint() {
+        if (lastColor != null) paint(lastColor);
+    }
+
     @Override
     protected void handleOnConfigurationChanged(Configuration newConfig) {
         super.handleOnConfigurationChanged(newConfig);
@@ -43,12 +84,15 @@ public class BarsPlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
-        if (lastColor != null) paint(lastColor);
+        repaint();
+        // SystemBars queues its own first paint while starting; go after it.
+        getActivity().getWindow().getDecorView().post(this::repaint);
     }
 
     private void paint(int color) {
         Window window = getActivity().getWindow();
         window.getDecorView().setBackgroundColor(color);
+        bridge.getWebView().setBackgroundColor(color);
         if (lastDark != null) {
             WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
             bars.setAppearanceLightStatusBars(!lastDark);
@@ -69,7 +113,10 @@ public class BarsPlugin extends Plugin {
         final int color = Color.parseColor(value);
         lastColor = color;
         if (call.getData().has("dark")) lastDark = call.getBoolean("dark", false);
+        final String visual = call.getString("visual");
+        final String mode = call.getString("mode");
         getActivity().runOnUiThread(() -> {
+            if (visual != null && mode != null) LaunchTheme.save(getActivity(), visual, mode);
             paint(color);
             call.resolve();
         });

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colours of the launch screen's clock mark (drawable/launch_mark.xml). -->
+    <attr name="launchInk" format="color" />
+    <attr name="launchMuted" format="color" />
+    <attr name="launchAccent" format="color" />
+</resources>

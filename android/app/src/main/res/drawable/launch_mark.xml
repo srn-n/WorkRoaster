@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The clock mark from index.html (#boot) at the start of its animation:
+     empty ring, 14 unlit days, both hands at rest, the hub. The page draws it
+     144dp wide (styles.css, html.is-native .boot-mark); this is the same mark
+     in the middle of the canvas Android's launch screen expects. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <group android:translateX="60" android:translateY="60">
+        <path android:pathData="M60,60m-48,0a48,48 0,1 1,96 0a48,48 0,1 1,-96 0z" android:strokeColor="?attr/launchMuted" android:strokeAlpha="0.22" android:strokeWidth="3" />
+        <path android:pathData="M60.00,23.00m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M76.05,26.66m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M88.93,36.93m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M96.07,51.77m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M96.07,68.23m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M88.93,83.07m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M76.05,93.34m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M60.00,97.00m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M43.95,93.34m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M31.07,83.07m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M23.93,68.23m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M23.93,51.77m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M31.07,36.93m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z M43.95,26.66m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0z" android:fillColor="?attr/launchMuted" android:fillAlpha="0.34" />
+        <path android:pathData="M60,60H77" android:strokeColor="?attr/launchInk" android:strokeAlpha="0.55" android:strokeWidth="4.2" android:strokeLineCap="round" />
+        <path android:pathData="M60,60V25" android:strokeColor="?attr/launchInk" android:strokeWidth="3.6" android:strokeLineCap="round" />
+        <path android:pathData="M60,60m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0z" android:fillColor="?attr/launchAccent" />
+    </group>
+</vector>

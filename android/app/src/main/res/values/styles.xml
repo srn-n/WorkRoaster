@@ -52,11 +52,4 @@
         <item name="android:headerBackground">@color/wr_accent</item>
         <item name="android:numbersSelectorColor">@color/wr_accent</item>
     </style>
-
-
-    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
-    </style>
 </resources>

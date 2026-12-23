@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+      Launch screen. Android shows it the moment the icon is tapped, before
+      the app's process exists, and MainActivity keeps it up until the page
+      has drawn. It is the first frame of the page's own loading animation
+      (index.html #boot): same page colour, same clock mark, same place.
+
+      The base theme is the original look, following the phone's light/dark
+      mode. Once a theme is picked in the app, LaunchTheme.java asks Android
+      (12+) to use the matching one below from the next launch on.
+    -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/launch_mark</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <!-- Show the mark when opened from a widget or notification too. -->
+        <item name="android:windowSplashScreenBehavior" tools:targetApi="33">icon_preferred</item>
+        <item name="windowSplashScreenBackground">@color/launch_classic_bg</item>
+        <item name="launchInk">@color/launch_classic_ink</item>
+        <item name="launchMuted">@color/launch_classic_muted</item>
+        <item name="launchAccent">@color/launch_classic_accent</item>
+        <item name="android:navigationBarColor">@color/launch_classic_bg</item>
+        <item name="android:windowLightStatusBar">@bool/launch_light_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/launch_light_bars</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.ClassicLight">
+        <item name="windowSplashScreenBackground">@color/launch_classic_light_bg</item>
+        <item name="launchInk">@color/launch_classic_light_ink</item>
+        <item name="launchMuted">@color/launch_classic_light_muted</item>
+        <item name="launchAccent">@color/launch_classic_light_accent</item>
+        <item name="android:navigationBarColor">@color/launch_classic_light_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.ClassicDark">
+        <item name="windowSplashScreenBackground">@color/launch_classic_dark_bg</item>
+        <item name="launchInk">@color/launch_classic_dark_ink</item>
+        <item name="launchMuted">@color/launch_classic_dark_muted</item>
+        <item name="launchAccent">@color/launch_classic_dark_accent</item>
+        <item name="android:navigationBarColor">@color/launch_classic_dark_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.SkySystem">
+        <item name="windowSplashScreenBackground">@color/launch_sky_bg</item>
+        <item name="launchInk">@color/launch_sky_ink</item>
+        <item name="launchMuted">@color/launch_sky_muted</item>
+        <item name="launchAccent">@color/launch_sky_accent</item>
+        <item name="android:navigationBarColor">@color/launch_sky_bg</item>
+        <item name="android:windowLightStatusBar">@bool/launch_light_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/launch_light_bars</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.SkyLight">
+        <item name="windowSplashScreenBackground">@color/launch_sky_light_bg</item>
+        <item name="launchInk">@color/launch_sky_light_ink</item>
+        <item name="launchMuted">@color/launch_sky_light_muted</item>
+        <item name="launchAccent">@color/launch_sky_light_accent</item>
+        <item name="android:navigationBarColor">@color/launch_sky_light_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.SkyDark">
+        <item name="windowSplashScreenBackground">@color/launch_sky_dark_bg</item>
+        <item name="launchInk">@color/launch_sky_dark_ink</item>
+        <item name="launchMuted">@color/launch_sky_dark_muted</item>
+        <item name="launchAccent">@color/launch_sky_dark_accent</item>
+        <item name="android:navigationBarColor">@color/launch_sky_dark_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.SageSystem">
+        <item name="windowSplashScreenBackground">@color/launch_sage_bg</item>
+        <item name="launchInk">@color/launch_sage_ink</item>
+        <item name="launchMuted">@color/launch_sage_muted</item>
+        <item name="launchAccent">@color/launch_sage_accent</item>
+        <item name="android:navigationBarColor">@color/launch_sage_bg</item>
+        <item name="android:windowLightStatusBar">@bool/launch_light_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/launch_light_bars</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.SageLight">
+        <item name="windowSplashScreenBackground">@color/launch_sage_light_bg</item>
+        <item name="launchInk">@color/launch_sage_light_ink</item>
+        <item name="launchMuted">@color/launch_sage_light_muted</item>
+        <item name="launchAccent">@color/launch_sage_light_accent</item>
+        <item name="android:navigationBarColor">@color/launch_sage_light_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.SageDark">
+        <item name="windowSplashScreenBackground">@color/launch_sage_dark_bg</item>
+        <item name="launchInk">@color/launch_sage_dark_ink</item>
+        <item name="launchMuted">@color/launch_sage_dark_muted</item>
+        <item name="launchAccent">@color/launch_sage_dark_accent</item>
+        <item name="android:navigationBarColor">@color/launch_sage_dark_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.PlumSystem">
+        <item name="windowSplashScreenBackground">@color/launch_plum_bg</item>
+        <item name="launchInk">@color/launch_plum_ink</item>
+        <item name="launchMuted">@color/launch_plum_muted</item>
+        <item name="launchAccent">@color/launch_plum_accent</item>
+        <item name="android:navigationBarColor">@color/launch_plum_bg</item>
+        <item name="android:windowLightStatusBar">@bool/launch_light_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/launch_light_bars</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.PlumLight">
+        <item name="windowSplashScreenBackground">@color/launch_plum_light_bg</item>
+        <item name="launchInk">@color/launch_plum_light_ink</item>
+        <item name="launchMuted">@color/launch_plum_light_muted</item>
+        <item name="launchAccent">@color/launch_plum_light_accent</item>
+        <item name="android:navigationBarColor">@color/launch_plum_light_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch.PlumDark">
+        <item name="windowSplashScreenBackground">@color/launch_plum_dark_bg</item>
+        <item name="launchInk">@color/launch_plum_dark_ink</item>
+        <item name="launchMuted">@color/launch_plum_dark_muted</item>
+        <item name="launchAccent">@color/launch_plum_dark_accent</item>
+        <item name="android:navigationBarColor">@color/launch_plum_dark_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+</resources>

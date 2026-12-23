@@ -3,7 +3,7 @@
  * platform.js). Everything here stays on the phone: the app has no INTERNET
  * permission, so none of these calls could send anything even if they tried.
  */
-import { registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
@@ -118,13 +118,19 @@ export function leaveApp() {
 }
 
 /** Status / navigation bars: the page colour behind them (`color`, #rrggbb)
- *  and light icons on a dark page, dark on light. The colour is set after
- *  the style, because setting the style resets the window background. */
-export function setBarsForDarkPage(isDark, color) {
-  SystemBars.setStyle({ style: isDark ? SystemBarsStyle.Dark : SystemBarsStyle.Light })
-    .catch(() => {})
-    .then(() => (color ? Bars.setColor({ color, dark: Boolean(isDark) }) : null))
-    .catch(() => {});
+ *  and light icons on a dark page, dark on light. One call paints both:
+ *  Capacitor's SystemBars.setStyle would first reset the window to the
+ *  phone's own light/dark colour, which shows as a blink. `visual` and `mode`
+ *  (the theme picked in Settings) are kept for the next launch screen. */
+export function setBarsForDarkPage(isDark, color, { visual, mode } = {}) {
+  if (!color) return;
+  Bars.setColor({ color, dark: Boolean(isDark), visual, mode }).catch(() => {});
+}
+
+/** The first screen is rendered: resolves once Android has swapped its launch
+ *  screen for the page. */
+export function pageReady() {
+  return Bars.ready();
 }
 
 // "Still clocked in?" reminder. A local notification scheduled on the phone

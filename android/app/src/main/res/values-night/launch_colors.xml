@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launch screen, "Match system" while the phone is in dark mode. -->
+    <color name="launch_classic_bg">@color/launch_classic_dark_bg</color>
+    <color name="launch_classic_ink">@color/launch_classic_dark_ink</color>
+    <color name="launch_classic_muted">@color/launch_classic_dark_muted</color>
+    <color name="launch_classic_accent">@color/launch_classic_dark_accent</color>
+    <color name="launch_sky_bg">@color/launch_sky_dark_bg</color>
+    <color name="launch_sky_ink">@color/launch_sky_dark_ink</color>
+    <color name="launch_sky_muted">@color/launch_sky_dark_muted</color>
+    <color name="launch_sky_accent">@color/launch_sky_dark_accent</color>
+    <color name="launch_sage_bg">@color/launch_sage_dark_bg</color>
+    <color name="launch_sage_ink">@color/launch_sage_dark_ink</color>
+    <color name="launch_sage_muted">@color/launch_sage_dark_muted</color>
+    <color name="launch_sage_accent">@color/launch_sage_dark_accent</color>
+    <color name="launch_plum_bg">@color/launch_plum_dark_bg</color>
+    <color name="launch_plum_ink">@color/launch_plum_dark_ink</color>
+    <color name="launch_plum_muted">@color/launch_plum_dark_muted</color>
+    <color name="launch_plum_accent">@color/launch_plum_dark_accent</color>
+    <bool name="launch_light_bars">false</bool>
+</resources>

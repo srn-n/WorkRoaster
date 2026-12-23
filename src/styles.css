@@ -3080,6 +3080,23 @@ input[type="date"], input[type="time"] { accent-color: var(--accent); }
 }
 .boot-slow a { color: var(--accent-text); font-weight: 600; }
 
+/* Android app: this screen takes over from Android's launch screen, which
+   shows the same mark on the same page colour (res/drawable/launch_mark.xml,
+   144dp, centred on the screen). So here the mark is exactly that size and
+   exactly centred, it doesn't pop in, and nothing depends on the system-bar
+   insets, which arrive a moment after the first frame and used to make the
+   top and bottom jump. Animations wait for .is-running (app.js). The shadow
+   is left out: a blur redrawn on every frame is what drops frames on phones. */
+html.is-native .boot { --boot-loop: 4s; padding: 0; }
+html.is-native .boot-stage {
+  position: absolute; left: 0; right: 0; top: calc(50% - 72px);
+  animation: none; transform-origin: 50% 72px;
+}
+html.is-native .boot-mark { width: 144px; height: 144px; filter: none; }
+html.is-native .boot-brand { bottom: 72px; }
+html.is-native .boot-slow { position: absolute; top: calc(50% + 150px); }
+html.is-native .boot:not(.is-running) :is(.boot-brand, .boot-ring, .boot-day, .boot-hand, .boot-coin, .boot-coin-edge, .boot-ripple, .boot-words span) { animation-play-state: paused; }
+
 /* Leaving: the mark "opens" into the app while the screen fades away. The
    app underneath is already live — the fading layer never blocks a tap. */
 .boot.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }

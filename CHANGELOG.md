@@ -18,6 +18,7 @@ The first Google Play release.
 - **No surprise keyboard:** opening the Guide or Notes no longer jumps into the search or note box.
 - **Feedback** still opens your email app with the message ready, addressed to Simply Made Studio. The *Copy message* button is gone.
 - **Calendar and calculator line up** with the record form on wide screens.
+- **Android app opens smoothly:** tapping the icon now goes straight to WorkRoaster's clock, in your theme's colours, and the clock starts moving from exactly where it is. No blank or black screen first, and nothing jumps or blinks at the top or bottom.
 - **Android app feels like an app:** the strip behind the status bar blends into the page in every theme and stays right after switching dark mode or rotating, and the screen no longer zooms like a web page.
 - **Delete a whole pay cycle:** a trash icon on each cycle in Pay-cycle history removes all its records at once, after asking.
 - **Tablets:** the header buttons no longer overlap on touch tablets.

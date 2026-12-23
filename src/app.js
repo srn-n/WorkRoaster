@@ -317,7 +317,7 @@ function syncBrowserBarColor() {
   });
   // Android app: the page runs edge to edge behind the system bars, so their
   // icons must contrast with the page colour (light icons on a dark theme).
-  if (nativeModule) nativeModule.setBarsForDarkPage(isDarkColor(bg), cssColorToHex(bg));
+  if (nativeModule) nativeModule.setBarsForDarkPage(isDarkColor(bg), cssColorToHex(bg), { visual: state.settings.visualTheme, mode: state.settings.theme });
 }
 
 /** A CSS colour as [r, g, b, a] (via the browser's own parser), or null. */
@@ -7078,24 +7078,21 @@ initPickerGlobalListeners();
 window.addEventListener('hashchange', onHashChange);
 // Touch press / switch feedback for every phone and tablet (website and app).
 if (typeof document !== 'undefined') installPressFeedback(document, { reduced: motionReduced, onTap: vibrateForTap });
-if (isNativeApp()) initNativeApp();
 render();
-dismissBootScreen();
+if (isNativeApp()) initNativeApp();
+else dismissBootScreen();
 
-/** Fade out the loading screen (#boot in index.html) once the app has
- *  rendered. The first visit of a browser session (or each launch of the
- *  Android app) shows it for 5 seconds from navigation start — one full
- *  loop of its animation ("Time tracked. Cycle mapped. Pay earned.") with
- *  the Simply Made Studio credit in view. Reloads and later visits in the
- *  same session keep it brief (1 second; none with reduced motion /
- *  "Minimal"). A slow load keeps it up until the app is ready. Then it
- *  fades (the fading layer ignores taps) and is removed. */
+/** Fade out the loading screen (#boot in index.html) once the website has
+ *  rendered. The first visit of a browser session shows it for 5 seconds
+ *  from navigation start — one full loop of its animation ("Time tracked.
+ *  Cycle mapped. Pay earned.") with the Simply Made Studio credit in view.
+ *  Reloads and later visits in the same session keep it brief (1 second;
+ *  none with reduced motion / "Minimal"). A slow load keeps it up until the
+ *  page is ready. (The Android app: see startNativeBootScreen.) */
 function dismissBootScreen() {
   const BOOT_INTRO_SEEN_KEY = 'workroaster_intro_seen'; // sessionStorage, per tab
   const FIRST_VISIT_MS = 5000; // keep equal to --boot-loop in styles.css
   const REPEAT_VISIT_MS = 1000;
-  const boot = document.getElementById('boot');
-  if (!boot) return;
   let seen = false;
   try {
     seen = sessionStorage.getItem(BOOT_INTRO_SEEN_KEY) === '1';
@@ -7104,14 +7101,18 @@ function dismissBootScreen() {
     /* Storage blocked: treat as a first visit. */
   }
   const minimum = !seen ? FIRST_VISIT_MS : motionReduced() ? 0 : REPEAT_VISIT_MS;
-  const wait = Math.max(0, minimum - performance.now());
-  setTimeout(() => {
-    boot.classList.add('is-leaving');
-    boot.setAttribute('aria-hidden', 'true');
-    const remove = () => boot.remove();
-    boot.addEventListener('transitionend', (e) => { if (e.target === boot) remove(); });
-    setTimeout(remove, 900); // in case transitionend never fires
-  }, wait);
+  setTimeout(leaveBootScreen, Math.max(0, minimum - performance.now()));
+}
+
+/** Fade the loading screen away (the fading layer ignores taps), then remove it. */
+function leaveBootScreen() {
+  const boot = document.getElementById('boot');
+  if (!boot) return;
+  boot.classList.add('is-leaving');
+  boot.setAttribute('aria-hidden', 'true');
+  const remove = () => boot.remove();
+  boot.addEventListener('transitionend', (e) => { if (e.target === boot) remove(); });
+  setTimeout(remove, 900); // in case transitionend never fires
 }
 
 // -- Android app only ------------------------------------------------------
@@ -7126,9 +7127,28 @@ function initNativeApp() {
       native.onResume(() => { syncNativeClock(); });
       native.onClockAction(() => { syncNativeClock(); });
       syncBrowserBarColor();
-      syncNativeClock();
+      // May re-render (a widget clocked in, say): get that done behind the
+      // launch screen, but never keep it waiting long.
+      return Promise.race([syncNativeClock(), new Promise((done) => setTimeout(done, 500))])
+        .catch(() => {})
+        .then(() => native.pageReady());
     })
-    .catch(() => { /* the app still works; only back/bar styling are lost */ });
+    .catch(() => { /* the app still works; only back/bar styling are lost */ })
+    .then(startNativeBootScreen);
+  setTimeout(startNativeBootScreen, 5500); // if Android never answers
+}
+
+/** App: the loading animation waits, paused on its first frame, behind
+ *  Android's launch screen (which shows the same mark), and starts when that
+ *  has gone, with the first render already done, so nothing interrupts it.
+ *  One full loop, then the app. */
+let nativeBootStarted = false;
+function startNativeBootScreen() {
+  const NATIVE_LOOP_MS = 4000; // keep equal to html.is-native .boot { --boot-loop } in styles.css
+  if (nativeBootStarted) return;
+  nativeBootStarted = true;
+  document.getElementById('boot')?.classList.add('is-running');
+  setTimeout(leaveBootScreen, NATIVE_LOOP_MS);
 }
 
 /** Android back: close whatever is on top first, the way Escape does on a
