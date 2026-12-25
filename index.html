@@ -49,6 +49,11 @@
        the --font-sans stack in styles.css) rather than a network font
        that could fail to load or add a dependency. -->
   <link rel="stylesheet" href="/src/styles.css" />
+  <!-- Website only: vite.config.js removes this line and the manifest link
+       from the Android app's build. -->
+  <link rel="stylesheet" href="/src/install.css" />
+  <!-- App only: the same, the other way round. -->
+  <link rel="stylesheet" href="/src/android.css" />
   <!-- Applies the saved light/dark, colour theme and motion setting before
        the first paint, so the loading screen already matches (public/boot.js). -->
   <script src="/boot.js"></script>

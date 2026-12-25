@@ -1,0 +1,64 @@
+/* install.css — the website's Install button, section and steps.
+   Not part of the Android app (vite.config.js). Colours, spacing and motion
+   all come from the tokens in styles.css, so every theme matches. */
+
+[data-install][hidden], [data-install-section][hidden] { display: none; }
+
+/* One more button in the top bar: make room while it is there. Once
+   installed the attribute goes, and the bar is back to its usual layout. */
+@media (min-width: 761px) and (max-width: 960px) {
+  :root[data-can-install] .command-actions .btn { padding-left: 10px; padding-right: 10px; }
+  .command-actions [data-install] { width: 38px; }
+  .command-actions [data-install] .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* Phones: the clock mark alone, as smaller phones already show it. */
+@media (max-width: 520px) { :root[data-can-install] .command-bar .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* The narrowest phones have no room: the section below still offers it. */
+@media (max-width: 359px) { .command-actions [data-install] { display: none; } }
+
+.install-card { display: flex; align-items: center; gap: 16px; }
+.install-card-icon {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  border-radius: 12px; background: var(--accent-subtle); color: var(--accent-text);
+}
+.install-card-icon .icon { width: 24px; height: 24px; }
+.install-card-text { flex: 1; min-width: 0; }
+.install-card-text h2 { margin: 0 0 2px; font: var(--text-page-title); color: var(--text-primary); }
+.install-card-text p { margin: 0; font: var(--text-body); color: var(--text-secondary); }
+.install-card .btn { flex: none; }
+
+/* The steps: a native <dialog> wearing the app's own dialog look. */
+.install-dialog { position: fixed; inset: 0; margin: auto; width: calc(100% - 40px); height: fit-content; transform: none; }
+.install-dialog::backdrop { background: color-mix(in srgb, var(--surface-0) 62%, transparent); }
+.install-dialog[open] { animation: install-in var(--dur-interface) var(--ease-spatial); }
+@keyframes install-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+
+.install-steps { list-style: none; counter-reset: step; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.install-steps li { counter-increment: step; display: flex; gap: 12px; align-items: flex-start; font-size: 0.92rem; line-height: 1.45; color: var(--text-secondary); }
+.install-steps li::before {
+  content: counter(step); flex: none; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--accent-subtle); color: var(--accent-text); font-size: 0.8rem; font-weight: 700;
+}
+.install-steps strong { color: var(--text-primary); }
+.install-steps li > span { padding-top: 1px; }
+.install-key {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0 7px 0 5px; vertical-align: -3px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--surface-inset); color: var(--text-primary); font-weight: 600;
+}
+.install-key .icon { width: 15px; height: 15px; }
+.install-foot { margin: 12px 0 0; font-size: 0.82rem; line-height: 1.4; color: var(--text-muted); }
+.install-note {
+  margin-top: 16px; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 0.86rem; line-height: 1.45;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); color: var(--text-secondary);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface-1));
+}
+.install-note strong { color: var(--text-primary); }
+
+@media (max-width: 560px) {
+  .install-card { flex-wrap: wrap; }
+  .install-card-text { flex-basis: calc(100% - 60px); }
+  .install-card .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .install-dialog[open] { animation: none; } }
+:root[data-motion="minimal"] .install-dialog[open] { animation: none; }
+@media print { .install-card { display: none; } }

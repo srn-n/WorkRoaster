@@ -54,8 +54,16 @@ jobs:
       - name: Run unit tests (includes the Android privacy-promise checks)
         run: npm test
 
-      - name: Build web app
-        run: npm run build
+      - name: Build web app (the app's own build, without the website's install files)
+        run: |
+          npm run build:android
+          for f in sw.js manifest.webmanifest; do
+            if [ -e "dist-android/$f" ]; then echo "::error::$f belongs to the website only."; exit 1; fi
+          done
+          if grep -rqE "beforeinstallprompt|serviceWorker\\.register|data-install" dist-android; then
+            echo "::error::The website's install code is in the Android build."
+            exit 1
+          fi
 
       - name: Copy the web app into the Android project
         run: npx cap sync android

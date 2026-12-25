@@ -1,6 +1,7 @@
 node_modules/
 node_modules
 dist/
+dist-android/
 .DS_Store
 *.local
 .vscode/

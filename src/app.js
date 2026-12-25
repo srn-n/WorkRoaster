@@ -17,7 +17,8 @@ import { buildFeedbackEmail, feedbackDeviceSummary, FEEDBACK_EMAIL, FEEDBACK_MAX
 import { GUIDE_INTRO, GUIDE_SECTIONS } from './guide.js';
 import { renderCalculator, wireCalculator } from './calculator.js';
 import { isSupportedCurrency, normalizeCurrencyInput, normalizeCustomCurrency, MAJOR_CURRENCIES, currencyName } from './currency.js';
-import { isNativeApp } from './platform.js';
+import { isNativeApp, WEBSITE_BUILD } from './platform.js';
+import { startInstall, renderInstallButton, renderInstallSection, wireInstall } from './install.js';
 import { installPressFeedback } from './press.js';
 import { askConfirm, askText, cancelOpenDialog } from './dialog.js';
 import { VIBRATION_STRENGTHS, loadVibration, saveVibration } from './vibration.js';
@@ -28,6 +29,9 @@ import { TAX_COUNTRIES, taxCountry, cycleTaxEstimate, normalizeTaxSettings, cycl
 // light for the common case.
 
 const root = document.getElementById('app');
+
+// Website only: listen for the browser's install offer from the very start.
+if (WEBSITE_BUILD) startInstall();
 
 // Open the profile used last on this device (the first profile if none).
 store.setActiveProfile(store.loadProfiles().active);
@@ -592,10 +596,10 @@ function renderHeader() {
         </div>
       </div>
       <div class="command-actions">
-        ${renderThemeSwitch()}
+        ${renderThemeSwitch()}${WEBSITE_BUILD ? renderInstallButton() : ''}
         <button class="btn secondary" id="btn-guide" type="button">${icon('book', 'icon-sm')}<span class="btn-label">Guide</span></button>
         ${renderNotesNavButton()}
-        <button class="btn secondary" id="btn-data" type="button">${icon('download', 'icon-sm')}<span class="btn-label">Backup &amp; export</span></button>
+        ${WEBSITE_BUILD ? `<button class="btn secondary" id="btn-data" type="button">${icon('download', 'icon-sm')}<span class="btn-label">Backup &amp; export</span></button>` : ''}
         <button class="btn secondary" id="btn-settings" type="button">${icon('settings', 'icon-sm')}<span class="btn-label">Settings</span></button>
       </div>
     </header>`;
@@ -2551,12 +2555,16 @@ function addProfile(name) {
   }
 }
 
+// In the Android app, Backup & export is a Settings section (its top bar has
+// no room for a fifth button), and the list of day and payment types says
+// what it is. The website keeps its top-bar button and its labels.
 const SETTINGS_CATEGORIES = [
   { id: 'general', label: 'General' },
+  ...(WEBSITE_BUILD ? [] : [{ id: 'data', label: 'Backup & export' }]),
   { id: 'jobs', label: 'Jobs' },
   { id: 'workflow', label: 'Workflow' },
   { id: 'appearance', label: 'Appearance' },
-  { id: 'options', label: 'Options' },
+  { id: 'options', label: WEBSITE_BUILD ? 'Options' : 'Day & pay types' },
   { id: 'tax', label: 'Tax estimate' },
   { id: 'profiles', label: 'Profiles' },
   { id: 'feedback', label: 'Feedback' },
@@ -3284,9 +3292,9 @@ function renderJobRow(job, records) {
         </fieldset>
         ${overtimeFieldset(`je-ot-${esc(job.id)}`, job.overtime)}
         <fieldset class="field-group">
-          <legend>Other</legend>
+          <legend>${WEBSITE_BUILD ? 'Other' : 'Notes'}</legend>
           <div class="field">
-            <label for="je-notes-${esc(job.id)}">Notes <span class="optional">optional</span></label>
+            <label for="je-notes-${esc(job.id)}">${WEBSITE_BUILD ? 'Notes' : 'Anything to remember'} <span class="optional">optional</span></label>
             <input id="je-notes-${esc(job.id)}" value="${esc(job.notes)}">
           </div>
         </fieldset>
@@ -3333,9 +3341,9 @@ function jobsTab() {
       </fieldset>
       ${overtimeFieldset('new-job-ot', null)}
       <fieldset class="field-group">
-        <legend>Other</legend>
+        <legend>${WEBSITE_BUILD ? 'Other' : 'Notes'}</legend>
         <div class="field">
-          <label for="new-job-notes">Notes <span class="optional">optional</span></label>
+          <label for="new-job-notes">${WEBSITE_BUILD ? 'Notes' : 'Anything to remember'} <span class="optional">optional</span></label>
           <input id="new-job-notes" placeholder="e.g. Casual, weekend shifts">
         </div>
       </fieldset>
@@ -3557,6 +3565,7 @@ ${(() => {
   if (tab === 'feedback') return feedbackTab();
   if (tab === 'legal') return legalTab();
   if (tab === 'tax') return taxTab();
+  if (!WEBSITE_BUILD && tab === 'data') return dataSections();
   return { general: generalTab, appearance: appearanceTab, workflow: workflowTab, options: optionsTab }[tab] || generalTab;
 }
 
@@ -3794,6 +3803,44 @@ function wireGuideEvents() {
   wireGuideContentEvents();
 }
 
+/** Export, restore and reset: the website's Backup & export window, and the
+ *  Settings section of the same name in the Android app. */
+function dataSections() {
+  return `
+    <div class="data-section">
+      <h3>${icon('download', 'icon-sm')}Export</h3>
+      <p class="panel-hint">${hasProfiles() ? `Save a backup of this profile (${esc(activeProfile().name)}: records, jobs and settings) or of every profile, or a spreadsheet-friendly CSV of this profile's records.` : 'Save a full backup (records + settings), or a spreadsheet-friendly CSV of your records.'}</p>
+      <div class="form-actions">
+        <button class="btn secondary" id="btn-export-json" type="button">${hasProfiles() ? `${FILE_VERB} backup of ${esc(activeProfile().name)}` : `${FILE_VERB} JSON backup`}</button>
+        ${hasProfiles() ? `<button class="btn secondary" id="btn-export-all-profiles" type="button">${FILE_VERB} all profiles</button>` : ''}
+        <button class="btn secondary" id="btn-export-csv" type="button" ${state.records.length ? '' : 'disabled'}>${FILE_VERB} CSV</button>
+      </div>
+    </div>
+    <div class="data-section">
+      <h3>${icon('restore', 'icon-sm')}Restore</h3>
+      <p class="panel-hint">Import a JSON backup. Choose whether to merge it with your current records or replace them entirely.</p>
+      <input type="file" id="import-file" accept="${BACKUP_ACCEPT}" class="visually-hidden" tabindex="-1" aria-hidden="true" aria-label="Backup file to import">
+      <div class="form-actions">
+        <button class="btn secondary" id="btn-import-merge" type="button">Import &amp; merge</button>
+        <button class="btn secondary" id="btn-import-replace" type="button">Import &amp; replace all</button>
+      </div>
+    </div>
+    <div class="data-section danger-zone">
+      <h3>${icon('trash', 'icon-sm')}Reset</h3>
+      <p class="panel-hint">Permanently erase every record on this device. This cannot be undone — export a backup first.</p>
+      <button class="btn danger-outline" id="btn-clear-all" type="button">Clear all records</button>
+    </div>`;
+}
+
+function wireDataSections() {
+  document.getElementById('btn-export-json')?.addEventListener('click', exportJSON);
+  document.getElementById('btn-export-all-profiles')?.addEventListener('click', exportAllProfilesJSON);
+  document.getElementById('btn-export-csv')?.addEventListener('click', exportCSV);
+  document.getElementById('btn-import-merge')?.addEventListener('click', () => handleImport('merge'));
+  document.getElementById('btn-import-replace')?.addEventListener('click', () => handleImport('replace'));
+  document.getElementById('btn-clear-all')?.addEventListener('click', clearAllRecords);
+}
+
 function renderDataModal() {
   if (state.modal !== 'data') return '';
   return `
@@ -3804,29 +3851,7 @@ function renderDataModal() {
           <button class="icon-btn" id="btn-close-modal" aria-label="Close">${icon('close', 'icon-sm')}</button>
         </div>
         <div class="modal-body">
-          <div class="data-section">
-            <h3>${icon('download', 'icon-sm')}Export</h3>
-            <p class="panel-hint">${hasProfiles() ? `Save a backup of this profile (${esc(activeProfile().name)}: records, jobs and settings) or of every profile, or a spreadsheet-friendly CSV of this profile's records.` : 'Save a full backup (records + settings), or a spreadsheet-friendly CSV of your records.'}</p>
-            <div class="form-actions">
-              <button class="btn secondary" id="btn-export-json" type="button">${hasProfiles() ? `${FILE_VERB} backup of ${esc(activeProfile().name)}` : `${FILE_VERB} JSON backup`}</button>
-              ${hasProfiles() ? `<button class="btn secondary" id="btn-export-all-profiles" type="button">${FILE_VERB} all profiles</button>` : ''}
-              <button class="btn secondary" id="btn-export-csv" type="button" ${state.records.length ? '' : 'disabled'}>${FILE_VERB} CSV</button>
-            </div>
-          </div>
-          <div class="data-section">
-            <h3>${icon('restore', 'icon-sm')}Restore</h3>
-            <p class="panel-hint">Import a JSON backup. Choose whether to merge it with your current records or replace them entirely.</p>
-            <input type="file" id="import-file" accept="${BACKUP_ACCEPT}" class="visually-hidden" tabindex="-1" aria-hidden="true" aria-label="Backup file to import">
-            <div class="form-actions">
-              <button class="btn secondary" id="btn-import-merge" type="button">Import &amp; merge</button>
-              <button class="btn secondary" id="btn-import-replace" type="button">Import &amp; replace all</button>
-            </div>
-          </div>
-          <div class="data-section danger-zone">
-            <h3>${icon('trash', 'icon-sm')}Reset</h3>
-            <p class="panel-hint">Permanently erase every record on this device. This cannot be undone — export a backup first.</p>
-            <button class="btn danger-outline" id="btn-clear-all" type="button">Clear all records</button>
-          </div>
+          ${dataSections()}
         </div>
       </div>
     </div>`;
@@ -4055,7 +4080,7 @@ function render() {
           </div>
         </div>
         ${renderRecords(cycles)}
-        ${renderInsights()}`}
+        ${renderInsights()}${WEBSITE_BUILD ? renderInstallSection() : ''}`}
       </main>
     </div>
     ${renderSettingsModal()}
@@ -6323,6 +6348,7 @@ function wireSettingsModalEvents() {
  *  navigateSettingsTab() swaps that pane, never binding the modal's
  *  close/backdrop/rail listeners a second time. */
 function wireSettingsContentEvents() {
+  if (!WEBSITE_BUILD) wireDataSections();
   if (isNativeApp()) setTimeout(useThemedPickersInApp, 0); // after this pane's own handlers are bound
   document.querySelectorAll('[data-profile-action]').forEach((b) =>
     b.addEventListener('click', () => handleProfileAction(b.dataset.profileAction, b.dataset.id))
@@ -6791,8 +6817,14 @@ function wireWaterSlider(input) {
   input.addEventListener('input', kick);
 }
 
+/** Website: is there anything here worth backing up before installing? */
+function hasAnyData() {
+  return state.records.length > 0 || state.notes.length > 0 || store.loadProfiles().profiles.length > 1;
+}
+
 function wireEvents() {
   wireNotesEvents();
+  if (WEBSITE_BUILD) wireInstall(() => ({ hasRecords: hasAnyData(), openBackup: () => document.getElementById('btn-data')?.click() }));
   document.getElementById('btn-theme')?.addEventListener('click', (e) => {
     // Slide the knob on the switch that is on screen and change the colours
     // straight away; the full re-render waits until the slide has finished,
@@ -6960,13 +6992,8 @@ function wireEvents() {
 
   document.getElementById('btn-sample-data')?.addEventListener('click', loadSampleData);
 
-  // Data modal
-  document.getElementById('btn-export-json')?.addEventListener('click', exportJSON);
-  document.getElementById('btn-export-all-profiles')?.addEventListener('click', exportAllProfilesJSON);
-  document.getElementById('btn-export-csv')?.addEventListener('click', exportCSV);
-  document.getElementById('btn-import-merge')?.addEventListener('click', () => handleImport('merge'));
-  document.getElementById('btn-import-replace')?.addEventListener('click', () => handleImport('replace'));
-  document.getElementById('btn-clear-all')?.addEventListener('click', clearAllRecords);
+  // Data modal (in the app these are wired with the Settings section)
+  if (WEBSITE_BUILD) wireDataSections();
 
   // One persistent listener (it used to be re-added with { once: true } on
   // every render, so the first key typed inside a dialog used it up and
@@ -7016,6 +7043,12 @@ function positionRailIndicator(instant = false) {
   if (instant) {
     void indicator.offsetWidth; // commit the placed position before re-enabling transitions
     indicator.style.transition = '';
+  }
+  // App: on a phone the sections scroll sideways, and a redraw (picking a
+  // theme, say) starts that row from the left again, which put the open
+  // section off the screen. Keep it in the middle.
+  if (!WEBSITE_BUILD) {
+    rail.scrollTo({ left: active.offsetLeft - (rail.clientWidth - active.offsetWidth) / 2, behavior: instant || motionReduced() ? 'instant' : 'smooth' });
   }
 }
 

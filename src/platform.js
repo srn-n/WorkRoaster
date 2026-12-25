@@ -13,3 +13,10 @@ export function isNativeApp(win = typeof window !== 'undefined' ? window : undef
     return false;
   }
 }
+
+/*
+ * Which build is this? `npm run build` (the website) sets __WEBSITE__ to true
+ * and `npm run build:android` to false (vite.config.js). Code behind it, such
+ * as install.js, is left out of the Android app's files completely.
+ */
+export const WEBSITE_BUILD = typeof __WEBSITE__ === 'boolean' ? __WEBSITE__ : false;

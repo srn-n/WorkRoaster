@@ -6,7 +6,7 @@ once, then every release is: tag → download → sign → upload.
 ## How the build works
 
 ```
-npm run build (dist/)  →  npx cap sync android  →  Gradle  →  .apk / .aab
+npm run build:android (dist-android/)  →  npx cap sync android  →  Gradle  →  .apk / .aab
 ```
 
 GitHub Actions does all of this (`.github/workflows/build-android-apk.yml`):
@@ -82,19 +82,19 @@ first**, uninstall the debug app, then install from Play and restore.
 1. The version lives in `package.json`: `"version"` (shown in Settings →
    Privacy & terms, one number for the website and the app) and
    `"androidVersionCode"` (the Play version code, a plain counter).
-   **Until the first Play release, both stay at `1.0.0` and `1`.** Rebuilds
-   before then keep the same numbers. After each build that is uploaded to
-   Play, raise them for the next one (`1.0.1` and `2`, and so on): Play
-   rejects a version code it has already seen.
+   `1.0.0` / `1` is on Play (closed testing, 24 Dec 2026). After each build
+   that is uploaded to Play, raise both for the next one: Play rejects a
+   version code it has already seen. Until an upload, rebuilds keep the same
+   numbers.
 2. Tag that exact version and push the tag:
 
    ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
+   git tag v1.0.1
+   git push origin v1.0.1
    ```
 
    To rebuild the same unpublished version later, move the tag:
-   `git tag -f v1.0.0 && git push -f origin v1.0.0`.
+   `git tag -f v1.0.1 && git push -f origin v1.0.1`.
 
    A tag that doesn't match `package.json` stops the build with a clear message.
 3. Download the `WorkRoaster-<version>-release` artifact and check it:

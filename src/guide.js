@@ -16,7 +16,7 @@
  * -----------------------------------------------------------------------
  */
 
-import { isNativeApp } from './platform.js';
+import { isNativeApp, WEBSITE_BUILD } from './platform.js';
 
 // The Android app runs the same code; only where the data lives is worded
 // differently ("this browser" vs "the app"). Everything else is shared.
@@ -235,7 +235,7 @@ export const GUIDE_SECTIONS = [
       {
         title: 'Day types and payment types',
         keywords: 'day type payment type options normal overtime casual custom list',
-        body: `<p>They label a record (defaults: <em>Day, Afternoon, Night, Overnight</em> and <em>Normal, Overtime, Weekend, Public Holiday, Casual loading</em>). Customise both lists in <strong>Settings → Options</strong>. Deleting an option that records already use archives it instead, so those records keep their label.</p>`,
+        body: `<p>They label a record (defaults: <em>Day, Afternoon, Night, Overnight</em> and <em>Normal, Overtime, Weekend, Public Holiday, Casual loading</em>). Customise both lists in <strong>Settings → ${IN_APP ? 'Day &amp; pay types' : 'Options'}</strong>. Deleting an option that records already use archives it instead, so those records keep their label.</p>`,
       },
       {
         title: 'Editing and deleting records',
@@ -443,7 +443,7 @@ export const GUIDE_SECTIONS = [
       {
         title: 'All records: JSON backup and CSV',
         keywords: 'backup json csv all records spreadsheet',
-        body: `<p><strong>Backup &amp; export</strong> (top of the page) offers a <strong>JSON backup</strong> — every record plus your settings and jobs — and a <strong>CSV</strong> of all records for spreadsheets. Each record in a backup also names its job and which weekend rule it was paid at (Saturday, Sunday, an override, or none), so the file is readable on its own. With more than one profile, the backup and CSV cover the open profile, and <em>${IN_APP ? 'Save' : 'Download'} all profiles</em> saves every profile in one file.</p>`,
+        body: `<p><strong>${IN_APP ? 'Settings → ' : ''}Backup &amp; export</strong>${IN_APP ? '' : ' (top of the page)'} offers a <strong>JSON backup</strong> — every record plus your settings and jobs — and a <strong>CSV</strong> of all records for spreadsheets. Each record in a backup also names its job and which weekend rule it was paid at (Saturday, Sunday, an override, or none), so the file is readable on its own. With more than one profile, the backup and CSV cover the open profile, and <em>${IN_APP ? 'Save' : 'Download'} all profiles</em> saves every profile in one file.</p>`,
       },
       {
         title: 'Restoring from a backup',
@@ -472,13 +472,23 @@ export const GUIDE_SECTIONS = [
         keywords: 'offline internet connection',
         body: IN_APP
           ? `<p>Recording, calculating, exporting and this Guide all work offline — the app never needs the internet.</p>`
-          : `<p>Once the page is open, recording, calculating, exporting and this Guide all run in your browser without needing the internet.</p>`,
+          : `<p>Once the page is open, recording, calculating, exporting and this Guide all run in your browser without needing the internet.${WEBSITE_BUILD ? ' After your first visit WorkRoaster also <strong>opens</strong> without a connection: your browser keeps a copy of the page itself, never of your records.' : ''}</p>`,
       },
+      ...(WEBSITE_BUILD ? [{
+        title: 'Installing WorkRoaster as an app',
+        keywords: 'install app pwa home screen dock taskbar desktop iphone ipad mac windows android safari chrome edge firefox add share icon',
+        body: `<p>WorkRoaster can have its own icon and window, like any other app. Press <strong>Install</strong> in the top bar, or use your browser:</p>
+          <ul><li><strong>Chrome, Edge or Brave</strong> (Windows, Mac, Android): press <em>Install</em> and confirm.</li>
+          <li><strong>iPhone and iPad:</strong> tap <em>Share</em> (behind <em>•••</em> on newer iPhones), then <em>Add to Home Screen</em>, then <em>Add</em>.</li>
+          <li><strong>Safari on a Mac</strong> (macOS Sonoma or later): <em>File → Add to Dock…</em></li>
+          <li><strong>Firefox:</strong> on Windows, the web apps icon in the address bar; on Android, the menu, then <em>Add app to Home screen</em>.</li></ul>
+          <p>On <strong>iPhone, iPad and in Safari on a Mac</strong> the installed app starts empty, because Apple keeps its storage separate from the browser. Already have records? Download a JSON backup in the browser, then import it in the installed app (Backup &amp; export). The Install button disappears once WorkRoaster is installed.</p>`,
+      }] : []),
       {
         title: 'Backups matter',
         keywords: 'clear browser data lost records backup regularly uninstall new phone',
         body: IN_APP
-          ? `<p>Uninstalling WorkRoaster, or clearing its storage in Android settings, <strong>deletes your records</strong>. Save a JSON backup now and then (Backup &amp; export) and keep it somewhere safe, like Drive — it's also how you move your data to a new phone. <em>Clear all records</em> permanently erases every record on this device.</p>`
+          ? `<p>Uninstalling WorkRoaster, or clearing its storage in Android settings, <strong>deletes your records</strong>. Save a JSON backup now and then (Settings → Backup &amp; export) and keep it somewhere safe, like Drive — it's also how you move your data to a new phone. <em>Clear all records</em> permanently erases every record on this device.</p>`
           : `<p>Clearing this site's data in your browser, or using a private window, <strong>deletes your records</strong>. Download a JSON backup now and then (Backup &amp; export) — it's also how you move your data to another device. <em>Clear all records</em> permanently erases every record on this device.</p>`,
       },
       {

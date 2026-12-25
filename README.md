@@ -76,11 +76,21 @@ npm run preview   # optional: preview the production build locally
 The build output lands in `dist/` and is a plain set of static files —
 no server-side code required.
 
+### Installable website
+
+The website can be installed from the browser (Windows, Mac, Android, iPhone
+and iPad) and opens offline. `public/manifest.webmanifest` describes it,
+`src/install.js` + `src/install.css` are the Install button and steps, and
+`src/sw.js` is the service worker. The build fills in that worker's file list
+and version, so every deploy is picked up. It saves the site's own files only,
+never records. None of this is in the Android app.
+
 ## Android app
 
 The same code ships as an Android app through [Capacitor](https://capacitorjs.com/):
-the built `dist/` folder is packaged inside the app and loaded from the phone,
-so it works offline. App ID: `com.simplymadestudio.workroaster`.
+`npm run build:android` writes `dist-android/`, which is packaged inside the app
+and loaded from the phone, so it works offline. That build leaves out the
+website's Install button, manifest and service worker. App ID: `com.simplymadestudio.workroaster`.
 
 The app keeps the website's promises, and the platform enforces them:
 
@@ -98,7 +108,7 @@ The app keeps the website's promises, and the platform enforces them:
 build workflow checks the finished APK for the `INTERNET` permission.
 
 ```bash
-npm run build && npx cap sync android   # copy the web app into android/
+npm run build:android && npx cap sync android   # copy the web app into android/
 ```
 
 GitHub Actions (`.github/workflows/build-android-apk.yml`) builds a debug APK
@@ -154,7 +164,7 @@ WorkRoaster is a record-keeping tool, not payroll software, and does not give fi
 
 ## Backup & restore
 
-Open **Backup & export** from the header:
+Open **Backup & export** from the header (in the Android app: Settings → Backup & export):
 
 - **Download JSON backup** — a complete snapshot (records + settings).
   Keep this somewhere safe; it's the file to restore from.

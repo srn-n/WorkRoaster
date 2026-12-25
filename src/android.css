@@ -1,0 +1,40 @@
+/* android.css — the Android app only. vite.config.js leaves this file out of
+   the website, so nothing here can change how the website looks. */
+
+/* Top bar: four controls (Backup & export is in Settings), all the same
+   height. The light/dark switch is a full-size capsule instead of a thinner
+   one between the round buttons. */
+html.is-native .theme-switch { --sw-w: 68px; --sw-h: 40px; }
+html.is-native .theme-switch-marks { padding: 0 calc(var(--sw-pad) + 8px); }
+html.is-native .theme-switch-mark .icon,
+html.is-native .theme-switch-knob .icon { width: 15px; height: 15px; }
+html.is-native .command-actions .btn .icon { width: 16px; height: 16px; }
+
+@media (max-width: 760px) {
+  html.is-native .command-actions { gap: 6px; }
+  html.is-native .command-actions .btn { width: 40px; min-width: 40px; height: 40px; min-height: 40px; }
+  /* The same space on both sides of the bar. */
+  html.is-native .command-bar { padding: 9px 9px 9px 13px; }
+}
+
+/* Larger text set in Android: the name shortens instead of running under the
+   switch. */
+html.is-native .brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* With the fifth button gone, the name fits again on 390-400px phones. */
+@media (min-width: 388px) and (max-width: 400px) {
+  html.is-native .theme-switch { --sw-w: 64px; }
+  html.is-native .command-actions { gap: 4px; }
+  html.is-native .brand { gap: 7px; }
+  html.is-native .brand-name {
+    position: static; width: auto; height: auto; margin: 0; clip: auto;
+    font-size: 15px;
+  }
+}
+
+/* Settings sections scroll sideways on a phone, so their names stay on one
+   line. */
+@media (max-width: 860px) { html.is-native .rail-tab { white-space: nowrap; flex: none; } }
+
+/* The empty pay-cycle card: its icon sits beside "No cycle yet", not above. */
+html.is-native .cycle-focus.is-empty .hero-eyebrow { display: flex; align-items: center; gap: 6px; }

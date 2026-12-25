@@ -2,6 +2,25 @@
 
 All notable changes to WorkRoaster are listed here.
 
+## 1.0.1 — 2026-12-25
+
+Android app:
+
+- **Tidier top bar:** the light/dark switch is now the same height as the buttons beside it, everything lines up with even gaps, and the name WorkRoaster fits on more phones.
+- **Backup & export is in Settings now**, right after General, instead of taking a place in the top bar.
+- **Clearer names in Settings:** *Options* is now **Day & pay types**, and the *Other* part of a job is now **Notes**.
+- **Fixed:** picking a theme in Settings could push the open section's name off the screen. It now stays in the middle.
+
+The website looks and works as before.
+
+## Website — 2026-12-24
+
+- **Install WorkRoaster from your browser:** a new **Install** button in the top bar, and a short section at the bottom of the page, give WorkRoaster its own icon and window on Windows, Mac, Android, iPhone and iPad. Chrome, Edge and Brave open their own install window; Safari and Firefox get short steps. It disappears once WorkRoaster is installed.
+- **Opens offline:** after your first visit the website opens without a connection, and new versions still arrive on the next visit. Your browser keeps a copy of the page only, never of your records.
+- **iPhone, iPad and Safari on a Mac:** the installed app starts empty because Apple keeps its storage separate, so the steps remind you to bring a backup of your records.
+
+The Android app is unchanged.
+
 ## 1.0.0 — 2026-11-24
 
 The first Google Play release.

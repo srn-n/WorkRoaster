@@ -1,7 +1,7 @@
 {
   "appId": "com.simplymadestudio.workroaster",
   "appName": "WorkRoaster",
-  "webDir": "dist",
+  "webDir": "dist-android",
   "android": {
     "allowMixedContent": false,
     "zoomEnabled": false

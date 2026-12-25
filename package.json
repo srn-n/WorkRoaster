@@ -1,7 +1,7 @@
 {
   "name": "workroaster",
-  "version": "1.0.0",
-  "androidVersionCode": 1,
+  "version": "1.0.1",
+  "androidVersionCode": 2,
   "description": "A simple personal work-hours and earnings tracker — vanilla JS, no build-heavy framework, your data stays in your browser.",
   "type": "module",
   "private": true,
@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:android": "vite build --mode android",
     "preview": "vite preview",
     "test": "node --test \"tests/unit/*.test.mjs\""
   },
