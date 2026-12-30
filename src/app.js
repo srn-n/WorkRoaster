@@ -487,10 +487,10 @@ function installWaterGlass() {
 }
 
 const VISUAL_THEME_CHOICES = [
-  { id: 'classic', name: 'WorkRoaster', blurb: 'Warm paper and bronze — the original look.' },
-  { id: 'sky', name: 'Sky', blurb: 'Cool blue glass over soft graphite — crisp and calm.' },
-  { id: 'sage', name: 'Sage', blurb: 'Misty green surfaces with a deep emerald accent.' },
-  { id: 'plum', name: 'Plum', blurb: 'Rosy glass and a rich plum accent, warm in both modes.' },
+  { id: 'classic', name: 'Mocha', blurb: 'Creamy coffee browns — the WorkRoaster look.' },
+  { id: 'sky', name: 'Aqua', blurb: 'Tropical water: bright turquoise over deep sea green.' },
+  { id: 'sage', name: 'Sage', blurb: 'Fresh mint by day, forest green by night.' },
+  { id: 'plum', name: 'Plum', blurb: 'Soft lavender by day, deep violet by night.' },
 ];
 const MOTION_STYLE_CHOICES = [
   { id: 'bouncy', name: 'Bouncy', blurb: 'Springy presses, pop-in menus and dialogs.' },
@@ -3940,6 +3940,42 @@ function renderToast() {
 
 let initialRender = true;
 let themeChangeTimer = null;
+let themeReveal = null; // the running light/dark reveal, if any
+let themeFlips = 0;
+
+/** Change the colours with the new theme spreading out in a circle from
+ *  `origin` (the light/dark switch, or the choice tapped in Settings), over
+ *  the same half second as the switch's knob. The browser animates two still
+ *  pictures of the page, so nothing on it is laid out again meanwhile. Older
+ *  browsers cross-fade the colours; reduced or Minimal motion changes at once. */
+function revealTheme(origin, update, { fromSwitch = false } = {}) {
+  const root = document.documentElement;
+  if (motionReduced()) { update(); return Promise.resolve(); }
+  if (!document.startViewTransition || document.hidden) {
+    root.classList.add('is-theme-changing');
+    clearTimeout(themeChangeTimer);
+    themeChangeTimer = setTimeout(() => root.classList.remove('is-theme-changing'), 420);
+    update();
+    return new Promise((done) => { setTimeout(done, THEME_SLIDE_MS + 40); });
+  }
+  themeReveal?.skipTransition(); // a quick second tap starts over from here
+  const box = origin?.getBoundingClientRect();
+  const x = box ? box.left + box.width / 2 : innerWidth / 2;
+  const y = box ? box.top + box.height / 2 : 0;
+  root.style.setProperty('--reveal-x', `${x}px`);
+  root.style.setProperty('--reveal-y', `${y}px`);
+  root.style.setProperty('--reveal-r', `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px`);
+  root.classList.add('is-theme-reveal');
+  root.classList.toggle('is-switch-flip', fromSwitch);
+  const reveal = document.startViewTransition(update);
+  themeReveal = reveal;
+  reveal.ready.catch(() => {}); // skipped or not possible: the colours still changed
+  return reveal.finished.catch(() => {}).then(() => {
+    if (themeReveal !== reveal) return;
+    themeReveal = null;
+    root.classList.remove('is-theme-reveal', 'is-switch-flip');
+  });
+}
 // Page / profile transitions (presentation only — data is already updated
 // before the render that plays them).
 let lastRenderedView = null;
@@ -3956,10 +3992,13 @@ function initCanvasMotion() {
   const drift = !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   const update = () => {
     if (drift) {
-      const y = Math.round(window.scrollY * -0.11);
+      // Wrapped at the 36px grid size, so the layer only ever slides a little.
+      const y = Math.round(window.scrollY * -0.11) % 36;
       const x = Math.round(Math.sin(window.scrollY * 0.0018) * 7);
-      document.documentElement.style.setProperty('--canvas-shift-y', y + 'px');
-      document.documentElement.style.setProperty('--canvas-shift-x', x + 'px');
+      // On <body> only: set on <html>, every element would be checked again
+      // on each scroll step.
+      document.body.style.setProperty('--canvas-shift-y', y + 'px');
+      document.body.style.setProperty('--canvas-shift-x', x + 'px');
     }
     // The top bar reacts to scrolling (tint/shadow only — never its height,
     // so nothing below it jumps). Hysteresis stops flicker at the edge.
@@ -6503,22 +6542,21 @@ function wireSettingsContentEvents() {
     render();
   });
   document.getElementById('s-theme')?.addEventListener('change', (e) => {
+    const wasDark = themeIsDark();
+    const origin = e.target.closest('.field') || e.target;
     state.settings = { ...state.settings, theme: e.target.value };
     persist();
-    render();
+    if (themeIsDark() === wasDark) render();
+    else revealTheme(origin, render);
   });
   document.querySelectorAll('input[name="s-visual-theme"]').forEach((radio) =>
     radio.addEventListener('change', () => {
       if (!radio.checked || radio.value === state.settings.visualTheme) return;
       state.settings = { ...state.settings, visualTheme: radio.value };
       persist();
-      // Cross-fade the colour change instead of snapping (skipped for reduced motion).
-      document.documentElement.classList.add('is-theme-changing');
-      clearTimeout(themeChangeTimer);
-      themeChangeTimer = setTimeout(() => document.documentElement.classList.remove('is-theme-changing'), 420);
       const value = radio.value;
       focusAfterRender = () => justSelected(document.querySelector(`input[name="s-visual-theme"][value="${value}"]`));
-      render();
+      revealTheme(radio.closest('.visual-theme-card') || radio, render);
     })
   );
   document.querySelectorAll('input[name="s-motion-style"]').forEach((radio) =>
@@ -6826,26 +6864,28 @@ function wireEvents() {
   wireNotesEvents();
   if (WEBSITE_BUILD) wireInstall(() => ({ hasRecords: hasAnyData(), openBackup: () => document.getElementById('btn-data')?.click() }));
   document.getElementById('btn-theme')?.addEventListener('click', (e) => {
-    // Slide the knob on the switch that is on screen and change the colours
-    // straight away; the full re-render waits until the slide has finished,
+    // The knob slides on the switch that is on screen while the new colours
+    // spread out from it; the full re-render waits until both have finished,
     // because it replaces the header (and would cut the slide short).
     const sw = e.currentTarget;
     const toDark = !themeIsDark();
-    sw.classList.toggle('is-dark', toDark);
-    sw.setAttribute('aria-checked', String(toDark));
-    sw.title = toDark ? 'Switch to light mode' : 'Switch to dark mode';
     state.settings = { ...state.settings, theme: toDark ? 'dark' : 'light' };
     persist();
     if (motionReduced()) return render();
-    // The watery slide: the knob's front edge sets off first and the back
-    // edge follows, so it flows across like a drop; a glint sweeps over
-    // the glass with it (styles.css).
-    sw.classList.remove('slide-to-dark', 'slide-to-light');
-    void sw.offsetWidth; // restart the animation on a quick second click
-    sw.classList.add(toDark ? 'slide-to-dark' : 'slide-to-light');
-    applyTheme();
     const at = renderCount;
-    setTimeout(() => { if (renderCount === at) render(); }, THEME_SLIDE_MS + 40);
+    const flip = ++themeFlips;
+    revealTheme(sw, () => {
+      sw.classList.toggle('is-dark', toDark);
+      sw.setAttribute('aria-checked', String(toDark));
+      sw.title = toDark ? 'Switch to light mode' : 'Switch to dark mode';
+      // The watery slide: the knob's front edge sets off first and the back
+      // edge follows, so it flows across like a drop; a glint sweeps over
+      // the glass with it (styles.css).
+      sw.classList.remove('slide-to-dark', 'slide-to-light');
+      void sw.offsetWidth; // restart the animation on a quick second click
+      sw.classList.add(toDark ? 'slide-to-dark' : 'slide-to-light');
+      applyTheme();
+    }, { fromSwitch: true }).then(() => { if (flip === themeFlips && renderCount === at) render(); });
   });
 
   document.getElementById('btn-settings')?.addEventListener('click', () => {

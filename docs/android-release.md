@@ -89,12 +89,12 @@ first**, uninstall the debug app, then install from Play and restore.
 2. Tag that exact version and push the tag:
 
    ```bash
-   git tag v1.0.1
-   git push origin v1.0.1
+   git tag v1.0.2
+   git push origin v1.0.2
    ```
 
    To rebuild the same unpublished version later, move the tag:
-   `git tag -f v1.0.1 && git push -f origin v1.0.1`.
+   `git tag -f v1.0.2 && git push -f origin v1.0.2`.
 
    A tag that doesn't match `package.json` stops the build with a clear message.
 3. Download the `WorkRoaster-<version>-release` artifact and check it:

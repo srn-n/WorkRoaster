@@ -2,6 +2,20 @@
 
 All notable changes to WorkRoaster are listed here.
 
+## 1.0.2 — 2026-12-30
+
+Website and Android app:
+
+- **New colours for all four themes**, light and dark: **Mocha** (the new default look), **Aqua** (was Sky), **Sage** in fresh mint and forest green, and **Plum** in lavender and deep violet. Your chosen theme carries over. The app's opening screen, PDF and JPG exports follow the new colours.
+- **Matte glass finish:** a fine frosted grain and soft, spread-out light on the page and the cards, with no reflections.
+- **Shaded buttons and graph bars**, in each theme's own colours.
+- **Today stands out in its own colour:** apricot in Mocha, ocean blue in Aqua, lime in Sage and orchid pink in Plum. Its date under the graph is bold too.
+- **Switching between light and dark is animated:** the new colours spread across the page from the switch, in step with its knob. Choosing a theme in Settings does the same. Minimal motion still switches at once.
+- **Easier to read:** small text, example text in empty fields and archived items are clearer in every theme.
+- **Opening the app:** the loading screen matches your theme from the first frame, and its soft light now fades in instead of appearing at once.
+- **Tidier details:** pop-up calendars and lists are solid, so the form no longer shows through them; the four totals sit two by two on phones; radio buttons and the pay-cycle arrows match the theme.
+- **Smoother scrolling on computers:** the page no longer redraws its background or rechecks everything on each scroll step.
+
 ## 1.0.1 — 2026-12-25
 
 Android app:

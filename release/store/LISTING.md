@@ -45,7 +45,7 @@ Reports ready to share
 • Full backup and restore, to move everything to a new phone
 
 Made to feel good
-• Four colour themes (WorkRoaster, Sky, Sage and Plum), each in light and dark
+• Four colour themes (Mocha, Aqua, Sage and Plum), each in light and dark
 • Clear glass design with smooth motion, or minimal motion if preferred
 • A complete built-in guide that explains every feature step by step
 • Notes, a built-in calculator, a clocked-in notification and two home-screen widgets

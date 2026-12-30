@@ -29,7 +29,7 @@ Android app.
 - **Exports:** PDF, Excel and JPG per pay cycle or job, choosing what goes
   in. PDF and JPG follow the current theme. Full JSON backup and restore,
   and CSV.
-- **Design:** four themes (WorkRoaster, Sky, Sage, Plum), each light and
+- **Design:** four themes (Mocha, Aqua, Sage, Plum), each light and
   dark; liquid-glass top bar; Bouncy, Smooth or Minimal motion. Notes and
   a built-in calculator.
 - **Android extras:** a clocked-in notification, two home-screen widgets

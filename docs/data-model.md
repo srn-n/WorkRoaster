@@ -539,14 +539,15 @@ app (missing a field a newer version added) is filled in rather than
 rejected.
 
 **Appearance.** `settings.theme` (`system | light | dark`),
-`settings.visualTheme` (`classic | sky | sage | plum`),
+`settings.visualTheme` (`classic | sky | sage | plum`, shown as Mocha,
+Aqua, Sage and Plum since 1.0.2; the stored ids stay),
 `settings.headerTransparency` (0–100, default 45) and
 `settings.motionStyle` (`bouncy | smooth | minimal`, default `bouncy`).
 `app.js#applyTheme()` turns them into `<html data-theme data-visual
 data-motion>` and the `--header-transparency` variable. Any unknown value
 falls back to the default — so a theme saved by an older build (`retro`,
-`minimal`, `cyberpunk`, which were replaced by Sky, Sage and Plum) opens
-in the classic WorkRoaster theme. `minimal` motion behaves like the
+`minimal`, `cyberpunk`, which were replaced) opens
+in the default theme, Mocha. `minimal` motion behaves like the
 device's reduce-motion setting. None of these touch records.
 
 **Currency.** Settings only saves an active ISO 4217 code from the list
