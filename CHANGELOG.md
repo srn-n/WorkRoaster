@@ -2,6 +2,16 @@
 
 All notable changes to WorkRoaster are listed here.
 
+## 1.0.3 — 2026-12-31
+
+Website and Android app, mostly on phones:
+
+- **Smoother light/dark switch on phones:** the colours now fade from one to the other, and the short freeze at the end is gone. Computers keep the circle that spreads from the switch.
+- **Everything opens and closes with the same light animation:** windows slide up and slide back down. That covers Settings, the Guide, backup and export, delete and rename questions, the pay-rate questions, and the date, time, job and option lists.
+- **Moving around is animated too:** Settings and Guide sections, the Notes page, and the editors for jobs and notes fade out and in.
+- **Quicker to open and close:** Settings, the Guide and the export windows no longer make the page behind them rebuild, so they start at once and don't stumble at the end. Messages at the bottom fade away without a hitch.
+- Minimal motion, or your device's reduced motion, still turns all of it off.
+
 ## 1.0.2 — 2026-12-30
 
 Website and Android app:

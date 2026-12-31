@@ -89,12 +89,12 @@ first**, uninstall the debug app, then install from Play and restore.
 2. Tag that exact version and push the tag:
 
    ```bash
-   git tag v1.0.2
-   git push origin v1.0.2
+   git tag v1.0.3
+   git push origin v1.0.3
    ```
 
    To rebuild the same unpublished version later, move the tag:
-   `git tag -f v1.0.2 && git push -f origin v1.0.2`.
+   `git tag -f v1.0.3 && git push -f origin v1.0.3`.
 
    A tag that doesn't match `package.json` stops the build with a clear message.
 3. Download the `WorkRoaster-<version>-release` artifact and check it:
@@ -157,6 +157,7 @@ first**, uninstall the debug app, then install from Play and restore.
 - [ ] Backup → uninstall → reinstall → Import & replace restores everything.
 - [ ] Back button: closes the date/time/job pickers, then Settings/Data/Guide dialogs, then leaves Notes, then leaves the app.
 - [ ] Light, dark and each colour theme: status-bar icons stay readable; nothing hides under the status bar or gesture bar (phone and, if possible, tablet).
+- [ ] Every window slides in and back out (Settings, Guide, export, delete questions, pickers), also with the phone's back button; the light/dark switch stays smooth.
 - [ ] Rotate the phone; large system font size.
 - [ ] Privacy/Terms links open the browser; Send feedback opens the email app.
 - [ ] Tapping the date or a time field opens WorkRoaster's own picker (not Android's). Settings' "pay cycle started on" date opens Android's picker in WorkRoaster colours.

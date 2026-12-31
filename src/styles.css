@@ -3050,7 +3050,6 @@ button, a, input, select, textarea, label, [role="button"], [role="option"], [ro
     height: calc(100vh - 16px);
     height: calc(100dvh - 16px - var(--safe-area-inset-top, env(safe-area-inset-top)));
   }
-  .modal.is-entering { animation-name: sheet-in; }
 
   /* Glass-lite: every blurred layer is re-rendered on each scroll frame,
      which drains battery and stutters on cheaper phones. Content panels go
@@ -3064,7 +3063,6 @@ button, a, input, select, textarea, label, [role="button"], [role="option"], [ro
   .panel, .period-card { background: color-mix(in srgb, var(--surface-1) 96%, var(--bg)); }
   .modal-backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: color-mix(in srgb, var(--surface-0) 72%, transparent); }
 }
-@keyframes sheet-in { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 
 /* While a dialog is open the page behind it stays still (iOS otherwise
    scrolls the page when a sheet's content reaches its end). */
@@ -3576,11 +3574,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 }
 .modal-backdrop.is-closing { animation: backdrop-out 260ms cubic-bezier(0.4, 0, 0.6, 1) both; pointer-events: none; }
 .modal-backdrop.is-closing .modal { animation: modal-out 260ms cubic-bezier(0.4, 0, 0.8, 0.6) both; }
-@media (max-width: 560px) {
-  /* Phones: the bottom sheet sinks back down the way it came up. */
-  @keyframes sheet-out { from { transform: none; opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
-  .modal-backdrop.is-closing .modal { animation-name: sheet-out; }
-}
 
 /* Record form: the Rate section (weekend adjustment + rate table) is folded
    by default; the arrow on the right opens it. */
@@ -3967,3 +3960,67 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 }
 @media print { .panel, .period-card { background-image: none; } }
 @media (prefers-contrast: more), (forced-colors: active) { .panel, .period-card { background-image: none; } }
+
+/* =========================================================================
+   Opening and closing: one movement for every window. It slides up as it
+   opens and back down as it closes, while the page behind dims and clears.
+   Only position and opacity move, which any phone can do without redrawing
+   the page. Off with Motion: Minimal or the device's reduced motion.
+   app.js / dialog.js take the window away just after (MODAL_CLOSE_MS,
+   WINDOW_CLOSE_MS, CLOSE_MS): keep the closing times under those.
+   ========================================================================= */
+:root {
+  --window-open: 260ms cubic-bezier(0.2, 0, 0, 1);
+  --window-close: 200ms cubic-bezier(0.4, 0, 0.9, 0.7);
+}
+@keyframes window-in { from { opacity: 0; transform: translateY(24px); } }
+@keyframes window-out { to { opacity: 0; transform: translateY(24px); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+
+/* Questions (delete?, rename) and the pay-rate window. */
+.wr-dialog-backdrop.is-closing { transition: opacity var(--window-close); }
+.wr-dialog-backdrop.is-closing .wr-dialog { transform: translateY(24px); transition: transform var(--window-close); }
+dialog.is-closing { animation: window-out var(--window-close) forwards; }
+dialog.is-closing::backdrop { animation: backdrop-out var(--window-close) forwards; }
+
+/* The short message at the bottom. */
+.toast.is-closing { animation: toast-out 200ms var(--ease-standard) forwards; }
+@keyframes toast-out { to { opacity: 0; transform: translate(-50%, 12px); } }
+
+@media (max-width: 560px) {
+  /* Settings, the Guide, Backup & export, export: sheets from the bottom.
+     The dimming is a layer of its own, so the sheet stays solid as it moves
+     and its text never mixes with the page's. */
+  .modal.is-entering { animation: sheet-in var(--window-open) both; }
+  .modal-backdrop { background: transparent; }
+  .modal-backdrop::before { content: ''; position: fixed; inset: 0; background: color-mix(in srgb, var(--surface-0) 72%, transparent); }
+  .modal-backdrop.is-entering, .modal-backdrop.is-closing { animation: none; }
+  .modal-backdrop.is-entering::before { animation: backdrop-in 200ms linear; }
+  .modal-backdrop.is-closing::before { animation: backdrop-out 240ms linear both; }
+  .modal-backdrop.is-closing .modal { animation: sheet-out 240ms cubic-bezier(0.4, 0, 0.8, 0.8) both; }
+
+  .wr-dialog { transform: translateY(24px); transition: transform var(--window-open); }
+  dialog.rate-confirmation-dialog:not(.is-closing), dialog.install-dialog[open]:not(.is-closing) { animation: window-in var(--window-open); }
+}
+@media (max-width: 560px), (pointer: coarse) {
+  /* Another section of Settings or the Guide, and the Notes page: what was
+     there fades, the new one rises into its place (leaveThen in app.js). */
+  .is-leaving { opacity: 0; transition: opacity 90ms linear; pointer-events: none; }
+  .settings-content.is-motion-fallback { animation: section-in 220ms cubic-bezier(0.2, 0, 0, 1); }
+  .app-main.is-view-entering > *:not(.profile-bar) { animation: none; }
+  .app-main.is-view-entering { animation: section-in 240ms cubic-bezier(0.2, 0, 0, 1); }
+
+  /* Light/dark on a phone: a plain fade between the two pictures. */
+  :root.is-theme-fade::view-transition-new(root) { animation: theme-fade 280ms linear both; }
+}
+@keyframes section-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes theme-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal.is-entering, .modal-backdrop.is-entering, .modal-backdrop::before, .toast.is-closing, dialog.is-closing, dialog.is-closing::backdrop,
+  dialog.rate-confirmation-dialog:not(.is-closing), dialog.install-dialog[open]:not(.is-closing),
+  .settings-content.is-motion-fallback, .app-main.is-view-entering { animation: none; }
+  .wr-dialog, .wr-dialog-backdrop { transition: none; }
+}
+:root[data-motion="minimal"] :is(.wr-dialog, .wr-dialog-backdrop) { transition: none; }

@@ -20,7 +20,7 @@ import { isSupportedCurrency, normalizeCurrencyInput, normalizeCustomCurrency, M
 import { isNativeApp, WEBSITE_BUILD } from './platform.js';
 import { startInstall, renderInstallButton, renderInstallSection, wireInstall } from './install.js';
 import { installPressFeedback } from './press.js';
-import { askConfirm, askText, cancelOpenDialog } from './dialog.js';
+import { askConfirm, askText, cancelOpenDialog, closeWindow } from './dialog.js';
 import { VIBRATION_STRENGTHS, loadVibration, saveVibration } from './vibration.js';
 import { TAX_COUNTRIES, taxCountry, cycleTaxEstimate, normalizeTaxSettings, cyclesPerYear } from './tax.js';
 // export.js pulls in jsPDF (which itself bundles html2canvas/DOMPurify)
@@ -286,10 +286,18 @@ function showToast(message, tone = 'success') {
   state.toast = { message, tone };
   render();
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    state.toast = null;
-    render();
-  }, 3400);
+  toastTimer = setTimeout(hideToast, 3400);
+}
+
+/** Fade the message out and take only that away: rebuilding the page for it
+ *  made phones hitch while someone was scrolling or typing. */
+function hideToast() {
+  state.toast = null;
+  const el = document.querySelector('.toast');
+  if (!el) return;
+  if (motionReduced()) { el.remove(); return; }
+  el.classList.add('is-closing');
+  setTimeout(() => el.remove(), WINDOW_CLOSE_MS);
 }
 
 function applyTheme() {
@@ -418,6 +426,28 @@ function motionReduced() {
   return state.settings?.motionStyle === 'minimal' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** Phones and tablets: the lighter animations in styles.css. */
+function onTouchScreen() {
+  return !!window.matchMedia?.('(max-width: 560px), (pointer: coarse)').matches;
+}
+
+/** Phones: what's on screen fades away before `next` puts the new section or
+ *  page in its place (which then comes in with its own animation). A second
+ *  tap meanwhile takes over from the first. */
+const SECTION_LEAVE_MS = 90;
+const leaveTokens = new WeakMap();
+function leaveThen(el, next) {
+  if (!el || motionReduced() || !onTouchScreen()) return next();
+  const token = (leaveTokens.get(el) || 0) + 1;
+  leaveTokens.set(el, token);
+  el.classList.add('is-leaving');
+  setTimeout(() => {
+    if (leaveTokens.get(el) !== token) return;
+    el.classList.remove('is-leaving');
+    next();
+  }, SECTION_LEAVE_MS);
+}
+
 /**
  * Show or hide a block with a short open/close animation. `apply(show)` does
  * the real change (hidden attribute, display…); closing waits for the
@@ -445,6 +475,19 @@ function revealToggle(el, show, apply) {
   };
   el.addEventListener('animationend', finish, { once: true });
   setTimeout(finish, 320);
+}
+
+/** An editor that opens inside a list (a job, a note) comes in and leaves the
+ *  same way: `next` takes it out of the page once it has faded. */
+function unfold(el) {
+  if (el && !motionReduced()) el.classList.add('wr-reveal-in');
+}
+function foldAway(el, next) {
+  if (!el || motionReduced()) return next();
+  if (el.classList.contains('wr-reveal-out')) return; // already on its way
+  el.classList.remove('wr-reveal-in');
+  el.classList.add('wr-reveal-out');
+  setTimeout(next, 150);
 }
 
 /** 0 … 100 → --header-transparency 0 … 1 (styles.css turns it into tint and blur). */
@@ -773,6 +816,18 @@ let lastToggledNoteId = null;
 /** Focus the element with this id after the next render. */
 const focusById = (id) => () => document.getElementById(id);
 
+const noteEditor = (id) => document.querySelector(`[data-note-edit-form="${CSS.escape(id)}"]`);
+
+/** Leave a note as it was. */
+function closeNoteEditor(id) {
+  foldAway(noteEditor(id), () => {
+    if (state.noteEditingId !== id) return;
+    state.noteEditingId = null;
+    focusAfterRender = focusById(`note-edit-btn-${id}`);
+    render();
+  });
+}
+
 function wireNotesEvents() {
   const capture = document.getElementById('note-capture-form');
   if (!capture) return;
@@ -800,11 +855,9 @@ function wireNotesEvents() {
         state.noteEditingId = id;
         focusAfterRender = focusById(`note-edit-${id}`);
         render();
-      } else if (action === 'cancel-edit') {
-        state.noteEditingId = null;
-        focusAfterRender = focusById(`note-edit-btn-${id}`);
-        render();
-      } else if (action === 'delete') deleteNote(id);
+        unfold(noteEditor(id));
+      } else if (action === 'cancel-edit') closeNoteEditor(id);
+      else if (action === 'delete') deleteNote(id);
     })
   );
   document.querySelectorAll('[data-note-edit-form]').forEach((form) => {
@@ -821,9 +874,7 @@ function wireNotesEvents() {
       } else if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        state.noteEditingId = null;
-        focusAfterRender = focusById(`note-edit-btn-${id}`);
-        render();
+        closeNoteEditor(id);
       }
     });
   });
@@ -843,27 +894,30 @@ function navigateTo(view) {
   if (view === state.view) return;
   if (view === 'notes') {
     if (location.hash !== '#notes') location.hash = 'notes'; // hashchange renders
-    else { state.view = 'notes'; render(); }
+    else showView('notes');
     return;
   }
   history.pushState(null, '', location.pathname + location.search);
-  state.view = 'home';
-  state.noteEditingId = null;
-  focusAfterRender = focusById('btn-notes');
-  render();
-  window.scrollTo({ top: 0 });
+  showView('home');
+}
+
+/** Swap the dashboard and the Notes page. */
+function showView(view) {
+  leaveThen(document.getElementById('main-content'), () => {
+    if (view === state.view) return;
+    state.view = view;
+    state.noteEditingId = null;
+    // Opening Notes puts focus on its heading, not the text box, so a phone
+    // keyboard doesn't jump up; the person taps the box when they want it.
+    focusAfterRender = focusById(view === 'notes' ? 'notes-title' : 'btn-notes');
+    render();
+    window.scrollTo({ top: 0 });
+  });
 }
 
 function onHashChange() {
   const view = viewFromHash();
-  if (view === state.view) return;
-  state.view = view;
-  state.noteEditingId = null;
-  // Opening Notes puts focus on its heading, not the text box, so a phone
-  // keyboard doesn't jump up; the person taps the box when they want it.
-  focusAfterRender = focusById(view === 'notes' ? 'notes-title' : 'btn-notes');
-  render();
-  window.scrollTo({ top: 0 });
+  showView(view);
 }
 
 /** Add n days to a plain "YYYY-MM-DD" string, in local time — the same
@@ -3734,9 +3788,20 @@ function renderGuideModal() {
 function refreshGuideContent({ direction = 0 } = {}) {
   const content = document.getElementById('guide-content');
   if (!content) return;
-  const searching = !!guideQuery.trim();
   content.innerHTML = renderGuideContent();
   content.setAttribute('aria-labelledby', `guide-tab-${guideSection}`);
+  markGuideTab();
+  wireGuideContentEvents();
+  if (direction) {
+    content.scrollTop = 0;
+    document.querySelector('.guide-modal')?.scrollTo?.({ top: 0 });
+    playSettingsContentEnter(content, direction);
+  }
+}
+
+/** The section list beside the Guide: which one is open. */
+function markGuideTab() {
+  const searching = !!guideQuery.trim();
   document.getElementById('settings-rail')?.classList.toggle('is-searching', searching);
   document.querySelectorAll('[data-guide-section]').forEach((tab) => {
     const active = !searching && tab.dataset.guideSection === guideSection;
@@ -3745,12 +3810,6 @@ function refreshGuideContent({ direction = 0 } = {}) {
     tab.tabIndex = tab.dataset.guideSection === guideSection ? 0 : -1;
   });
   positionRailIndicator();
-  wireGuideContentEvents();
-  if (direction) {
-    content.scrollTop = 0;
-    document.querySelector('.guide-modal')?.scrollTo?.({ top: 0 });
-    playSettingsContentEnter(content, direction);
-  }
 }
 
 function navigateGuideSection(id, { focusTab = false } = {}) {
@@ -3764,7 +3823,10 @@ function navigateGuideSection(id, { focusTab = false } = {}) {
     const search = document.getElementById('guide-search');
     if (search) search.value = '';
   }
-  refreshGuideContent({ direction });
+  markGuideTab();
+  leaveThen(document.getElementById('guide-content'), () => {
+    if (guideSection === id) refreshGuideContent({ direction });
+  });
   if (focusTab) document.getElementById(`guide-tab-${id}`)?.focus();
 }
 
@@ -3917,17 +3979,14 @@ function renderExportModal() {
 
 function openExportOptions(request) {
   state.exportRequest = { ...request, choices: store.normalizeExportVisibility(state.settings.exportVisibility) };
-  state.modal = 'export';
-  render();
+  openModal('export');
 }
 
 async function confirmExport() {
   const req = state.exportRequest;
   if (!req) return;
   const visibility = store.normalizeExportVisibility(req.choices);
-  state.modal = null;
-  state.exportRequest = null;
-  render();
+  await closeModal(); // making the file keeps a phone busy, so the window leaves first
   if (req.kind === 'job') await handleJobExport(req.format, req.cycleKey, req.jobKey, visibility);
   else await handleCycleExport(req.format, req.cycleKey, visibility);
 }
@@ -3941,13 +4000,15 @@ function renderToast() {
 let initialRender = true;
 let themeChangeTimer = null;
 let themeReveal = null; // the running light/dark reveal, if any
-let themeFlips = 0;
 
 /** Change the colours with the new theme spreading out in a circle from
  *  `origin` (the light/dark switch, or the choice tapped in Settings), over
  *  the same half second as the switch's knob. The browser animates two still
- *  pictures of the page, so nothing on it is laid out again meanwhile. Older
- *  browsers cross-fade the colours; reduced or Minimal motion changes at once. */
+ *  pictures of the page, so nothing on it is laid out again meanwhile. Phones
+ *  fade from one picture to the other instead: redrawing a growing circle at
+ *  phone sharpness on every frame is too much for the cheaper ones, a fade is
+ *  not. Older browsers cross-fade the colours; reduced or Minimal motion
+ *  changes at once. */
 function revealTheme(origin, update, { fromSwitch = false } = {}) {
   const root = document.documentElement;
   if (motionReduced()) { update(); return Promise.resolve(); }
@@ -3962,20 +4023,87 @@ function revealTheme(origin, update, { fromSwitch = false } = {}) {
   const box = origin?.getBoundingClientRect();
   const x = box ? box.left + box.width / 2 : innerWidth / 2;
   const y = box ? box.top + box.height / 2 : 0;
-  root.style.setProperty('--reveal-x', `${x}px`);
-  root.style.setProperty('--reveal-y', `${y}px`);
-  root.style.setProperty('--reveal-r', `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px`);
-  root.classList.add('is-theme-reveal');
+  const fade = onTouchScreen();
   root.classList.toggle('is-switch-flip', fromSwitch);
-  const reveal = document.startViewTransition(update);
+  // Everything below is set together with the new colours: each of these
+  // makes the browser go through the styles of the whole page again, and
+  // once is enough.
+  const reveal = document.startViewTransition(() => {
+    if (!fade) {
+      root.style.setProperty('--reveal-x', `${x}px`);
+      root.style.setProperty('--reveal-y', `${y}px`);
+      root.style.setProperty('--reveal-r', `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px`);
+    }
+    root.classList.add('is-theme-reveal');
+    root.classList.toggle('is-theme-fade', fade);
+    update();
+  });
   themeReveal = reveal;
   reveal.ready.catch(() => {}); // skipped or not possible: the colours still changed
   return reveal.finished.catch(() => {}).then(() => {
     if (themeReveal !== reveal) return;
     themeReveal = null;
-    root.classList.remove('is-theme-reveal', 'is-switch-flip');
+    // Tidied up once the switch's knob has come to rest as well.
+    clearTimeout(themeChangeTimer);
+    themeChangeTimer = setTimeout(() => {
+      if (!themeReveal) root.classList.remove('is-theme-reveal', 'is-switch-flip', 'is-theme-fade');
+    }, THEME_SLIDE_MS);
   });
 }
+
+/** What the page on screen was built from. While that is still the current
+ *  data, closing a window or changing the colours doesn't need the page
+ *  rebuilt, which on a phone is a visible hitch right after the animation. */
+let shown = {};
+function markShown() {
+  shown = { records: state.records, count: state.records.length, settings: state.settings, notes: state.notes, view: state.view };
+}
+function pageIsCurrent() {
+  return !externalChangePending && shown.records === state.records && shown.count === state.records.length
+    && shown.settings === state.settings && shown.notes === state.notes && shown.view === state.view;
+}
+
+/** Save a new light/dark mode or colour theme. Only colours change, so a page
+ *  that was up to date still is. */
+function saveThemeChoice(change) {
+  const current = pageIsCurrent();
+  state.settings = { ...state.settings, ...change };
+  persist();
+  if (current) markShown();
+}
+
+/** Put the header's switch on the side of the mode in use. */
+function syncThemeSwitch() {
+  const sw = document.getElementById('btn-theme');
+  const dark = themeIsDark();
+  sw?.classList.toggle('is-dark', dark);
+  sw?.setAttribute('aria-checked', String(dark));
+  if (sw) sw.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+}
+
+/** Draw the open Settings section again, and only that: same place, same
+ *  focus. For changes that show nowhere else on the page. */
+function refreshSettingsSection() {
+  const content = document.getElementById('settings-content');
+  if (!content || state.modal !== 'settings') return render();
+  const focused = focusKeyOf(document.activeElement);
+  const top = content.scrollTop;
+  closeOptionPicker();
+  if (timePickerOpen) closeTimePicker();
+  content.innerHTML = settingsTabContent(state.settingsTab);
+  wireSettingsContentEvents();
+  content.scrollTop = top;
+  restoreFocusAfterRender('settings', focused);
+}
+
+/** A theme picked in Settings: new colours, the header's switch and the open
+ *  Settings section. The page behind uses the same colours by itself. */
+function showThemeChoice() {
+  applyTheme();
+  syncThemeSwitch();
+  refreshSettingsSection();
+}
+
 // Page / profile transitions (presentation only — data is already updated
 // before the render that plays them).
 let lastRenderedView = null;
@@ -4134,6 +4262,7 @@ function render() {
   // record, say) won't unexpectedly replay the slide-in.
   state.cycleNavDirection = null;
   modalEntering = false;
+  markShown();
   if (paneScroll) {
     const pane = document.querySelector('.modal .settings-content');
     if (pane) pane.scrollTop = paneScroll;
@@ -5023,6 +5152,7 @@ function refreshTimePickerBody() {
 
 function openTimePicker(targetId) {
   if (timePickerOpen && timePickerTargetId !== targetId) closeTimePicker();
+  emptyLeavingTimePicker();
   timePickerTargetId = targetId;
   refreshTimePickerBody();
   document.getElementById(timePickerPopoverId())?.classList.add('is-open');
@@ -5061,6 +5191,12 @@ function revealPopover(popover) {
   });
 }
 
+let leavingTimeBody = null;
+function emptyLeavingTimePicker() {
+  if (leavingTimeBody) leavingTimeBody.innerHTML = '';
+  leavingTimeBody = null;
+}
+
 function closeTimePicker({ returnFocus = false } = {}) {
   if (!timePickerOpen || !timePickerTargetId) {
     timePickerOpen = false;
@@ -5070,9 +5206,14 @@ function closeTimePicker({ returnFocus = false } = {}) {
   const trigger = document.getElementById(timePickerTriggerId());
   document.getElementById(timePickerPopoverId())?.classList.remove('is-open');
   trigger?.setAttribute('aria-expanded', 'false');
-  // Empty the closed picker so no stale buttons are left in the page.
+  // Empty the closed picker, once it has faded, so no stale buttons are left
+  // in the page.
   const body = document.getElementById(timePickerBodyId());
-  if (body) body.innerHTML = '';
+  if (body) {
+    leavingTimeBody = body;
+    if (motionReduced()) emptyLeavingTimePicker();
+    else setTimeout(() => { if (leavingTimeBody === body) emptyLeavingTimePicker(); }, WINDOW_CLOSE_MS);
+  }
   timePickerOpen = false;
   timePickerTargetId = null;
   if (returnFocus) trigger?.focus();
@@ -5241,29 +5382,27 @@ function showRateConfirmation(job, questions) {
     }
 
     const action = event.target.closest('[data-rate-action]')?.dataset.rateAction;
-    if (action === 'cancel') dialog.close();
+    if (action === 'cancel') closeWindow(dialog);
     if (action === 'continue' && !continueButton.disabled) {
       dialog.querySelectorAll('[data-rate-question]').forEach((question) => {
         const answer = question.querySelector('[data-rate-answer][aria-pressed="true"]')?.dataset.rateAnswer;
         if (question.dataset.rateQuestion === 'weekend') formOverrideMode = answer === 'skip' ? 'none' : 'default';
         if (question.dataset.rateQuestion === 'additional') formAdditionalOverrideMode = answer === 'skip' ? 'none' : 'default';
       });
-      dialog.close();
-      document.querySelectorAll('.override-chip').forEach((button) => {
-        button.classList.toggle('is-active', button.dataset.overrideMode === formOverrideMode);
+      closeWindow(dialog).then(() => {
+        document.querySelectorAll('.override-chip').forEach((button) => {
+          button.classList.toggle('is-active', button.dataset.overrideMode === formOverrideMode);
+        });
+        updateJobAwareCalc();
+        submitForm(new Event('submit'), true);
       });
-      updateJobAwareCalc();
-      submitForm(new Event('submit'), true);
     }
   });
   dialog.addEventListener('close', () => {
     dialog.remove();
     if (rateConfirmationDialog === dialog) rateConfirmationDialog = null;
   });
-  dialog.addEventListener('cancel', () => {
-    dialog.remove();
-    if (rateConfirmationDialog === dialog) rateConfirmationDialog = null;
-  });
+  dialog.addEventListener('cancel', (event) => { event.preventDefault(); closeWindow(dialog); });
   dialog.showModal();
   dialog.querySelector('[data-rate-answer]')?.focus();
 }
@@ -5709,16 +5848,28 @@ function updateJobsList(list, message) {
   render();
 }
 
+function closeJobEditor() {
+  const id = state.jobEditingId;
+  foldAway(document.querySelector('.job-editor'), () => {
+    if (state.jobEditingId !== id) return; // saved, or another job's editor opened
+    state.jobEditingId = null;
+    refreshSettingsSection();
+  });
+}
+
 async function handleJobAction(action, id) {
   const list = state.settings.jobs || [];
   if (action === 'edit') {
-    state.jobEditingId = state.jobEditingId === id ? null : id;
-    render();
+    if (state.jobEditingId === id) closeJobEditor();
+    else {
+      state.jobEditingId = id;
+      refreshSettingsSection();
+      unfold(document.querySelector('.job-editor'));
+    }
     return;
   }
   if (action === 'cancel-edit') {
-    state.jobEditingId = null;
-    render();
+    closeJobEditor();
     return;
   }
   if (action === 'archive') {
@@ -5937,16 +6088,14 @@ function showJobPayChangeDialog(before, after, patch, counts) {
     }
     const action = event.target.closest('[data-pay-change-action]')?.dataset.payChangeAction;
     if (action === 'cancel') {
-      dialog.close();
-      document.getElementById(`je-name-${before.id}`)?.focus();
+      closeWindow(dialog).then(() => document.getElementById(`je-name-${before.id}`)?.focus());
     }
     if (action === 'save' && choice) {
-      dialog.close();
-      applyJobPayChange(before, patch, choice);
+      closeWindow(dialog).then(() => applyJobPayChange(before, patch, choice));
     }
   });
   dialog.addEventListener('close', finish);
-  dialog.addEventListener('cancel', finish);
+  dialog.addEventListener('cancel', (event) => { event.preventDefault(); closeWindow(dialog); });
   dialog.showModal();
   dialog.querySelector('[data-pay-change]:not([disabled])')?.focus();
 }
@@ -6191,7 +6340,7 @@ async function importAllProfiles(fileProfiles, mode) {
   state.records = store.loadRecords();
   state.settings = store.loadSettings();
   state.notes = store.loadNotes();
-  state.modal = null;
+  await closeModal();
   showToast(`Imported ${fileProfiles.length} profile(s)${created ? ` (${created} new)` : ''} — ${lines.join('; ')}.`);
 }
 
@@ -6243,8 +6392,7 @@ function handleImport(mode) {
         state.notes = result.notes;
         showToast(importSummaryMessage(mode, result.summary));
         if (persist()) store.saveNotes(state.notes);
-        state.modal = null;
-        render();
+        await closeModal();
       } catch (err) {
         if (state.records !== previousRecords || state.settings !== previousSettings || state.notes !== previousNotes) {
           state.records = previousRecords;
@@ -6252,8 +6400,7 @@ function handleImport(mode) {
           state.notes = previousNotes;
           try { store.saveNotes(previousNotes); } catch { /* storage already reported */ }
           try { persist(); } catch { /* storage already reported */ }
-          state.modal = null;
-          render();
+          await closeModal();
         }
         showToast(err.message || 'Could not import that file.', 'error');
       }
@@ -6271,32 +6418,75 @@ async function clearAllRecords() {
   if (!(await askConfirm('Export a backup first if you might want them later. This cannot be undone.', { title: `Delete all ${state.records.length} record(s) from this device?`, confirmLabel: 'Delete all', danger: true }))) return;
   state.records = [];
   persist();
-  state.modal = null;
+  await closeModal();
   showToast('All records cleared.');
-  render();
 }
 
 // ---------------------------------------------------------------------
 // Event wiring
 // ---------------------------------------------------------------------
 
-// The dialog close animation in styles.css (.modal-backdrop.is-closing)
-// runs 260ms; the dialog is removed just after it ends.
-const MODAL_CLOSE_MS = 290;
+// Closing animations in styles.css run 200–260ms; what closed is removed just
+// after they end.
+const MODAL_CLOSE_MS = 280;
+const WINDOW_CLOSE_MS = 220;
 
+/** Open Settings, the Guide, Backup & export or the export window over the
+ *  page as it is, so its animation starts at once instead of after the whole
+ *  page has been rebuilt. */
+function openModal(name) {
+  document.querySelector('.modal-backdrop.is-closing')?.remove(); // reopened while it was closing
+  if (document.getElementById('modal-backdrop') || (externalChangePending && !formBusy())) {
+    state.modal = name;
+    render();
+    return;
+  }
+  closeOptionPicker();
+  if (timePickerOpen) closeTimePicker();
+  state.modal = name;
+  modalOpenerId = focusKeyOf(document.activeElement);
+  lastRenderedModal = name;
+  modalEntering = true;
+  const html = renderSettingsModal() + renderDataModal() + renderExportModal() + renderGuideModal();
+  modalEntering = false;
+  const toast = root.querySelector('.toast');
+  if (toast) toast.insertAdjacentHTML('beforebegin', html);
+  else root.insertAdjacentHTML('beforeend', html);
+  wireOptionPickers();
+  wireModalEvents();
+  positionRailIndicator(true);
+  restoreFocusAfterRender(null, null);
+}
+
+/** Close the open window: it leaves with a short animation, then it alone is
+ *  taken away, or the page is rebuilt if something was changed in it. Resolves
+ *  when it has gone. The state is closed at once, so anything that renders or
+ *  reopens it meanwhile simply wins. */
 function closeModal() {
   state.modal = null;
   state.exportRequest = null;
   if (timePickerOpen) closeTimePicker();
-  // A short sink-and-fade before the dialog leaves the page. The state is
-  // already closed, so anything that renders meanwhile (reopening it, say)
-  // simply wins and the delayed render is skipped.
   const backdrop = document.getElementById('modal-backdrop');
-  if (!backdrop || motionReduced()) return render();
+  if (!backdrop || motionReduced()) {
+    render();
+    return Promise.resolve();
+  }
+  if (backdrop.classList.contains('is-closing')) return Promise.resolve();
   backdrop.classList.add('is-closing');
-  backdrop.inert = true;
-  const at = renderCount;
-  setTimeout(() => { if (renderCount === at) render(); }, MODAL_CLOSE_MS);
+  const box = backdrop.querySelector('.modal');
+  if (box) box.inert = true;
+  return new Promise((done) => {
+    setTimeout(() => {
+      if (backdrop.isConnected) {
+        if (pageIsCurrent()) {
+          backdrop.remove();
+          lastRenderedModal = null;
+          restoreFocusAfterRender('closed', null);
+        } else render();
+      }
+      done();
+    }, MODAL_CLOSE_MS);
+  });
 }
 
 /**
@@ -6335,10 +6525,14 @@ function navigateSettingsTab(nextTab) {
     tab.setAttribute('aria-selected', String(active));
   });
   positionRailIndicator();
-  content.innerHTML = settingsTabContent(nextTab);
-  content.scrollTop = 0;
-  wireSettingsContentEvents();
-  playSettingsContentEnter(content, direction);
+  leaveThen(content, () => {
+    // Closed, rebuilt or moved on to another section meanwhile.
+    if (!content.isConnected || state.modal !== 'settings' || state.settingsTab !== nextTab) return;
+    content.innerHTML = settingsTabContent(nextTab);
+    content.scrollTop = 0;
+    wireSettingsContentEvents();
+    playSettingsContentEnter(content, direction);
+  });
 }
 
 /** The single content-enter animation shared by Settings and the Guide.
@@ -6544,19 +6738,17 @@ function wireSettingsContentEvents() {
   document.getElementById('s-theme')?.addEventListener('change', (e) => {
     const wasDark = themeIsDark();
     const origin = e.target.closest('.field') || e.target;
-    state.settings = { ...state.settings, theme: e.target.value };
-    persist();
-    if (themeIsDark() === wasDark) render();
-    else revealTheme(origin, render);
+    saveThemeChoice({ theme: e.target.value });
+    if (themeIsDark() === wasDark) showThemeChoice();
+    else revealTheme(origin, showThemeChoice);
   });
   document.querySelectorAll('input[name="s-visual-theme"]').forEach((radio) =>
     radio.addEventListener('change', () => {
       if (!radio.checked || radio.value === state.settings.visualTheme) return;
-      state.settings = { ...state.settings, visualTheme: radio.value };
-      persist();
+      saveThemeChoice({ visualTheme: radio.value });
       const value = radio.value;
       focusAfterRender = () => justSelected(document.querySelector(`input[name="s-visual-theme"][value="${value}"]`));
-      revealTheme(radio.closest('.visual-theme-card') || radio, render);
+      revealTheme(radio.closest('.visual-theme-card') || radio, showThemeChoice);
     })
   );
   document.querySelectorAll('input[name="s-motion-style"]').forEach((radio) =>
@@ -6865,46 +7057,37 @@ function wireEvents() {
   if (WEBSITE_BUILD) wireInstall(() => ({ hasRecords: hasAnyData(), openBackup: () => document.getElementById('btn-data')?.click() }));
   document.getElementById('btn-theme')?.addEventListener('click', (e) => {
     // The knob slides on the switch that is on screen while the new colours
-    // spread out from it; the full re-render waits until both have finished,
-    // because it replaces the header (and would cut the slide short).
+    // come in. Nothing else on the page depends on light or dark, so it is
+    // not rebuilt afterwards.
     const sw = e.currentTarget;
     const toDark = !themeIsDark();
-    state.settings = { ...state.settings, theme: toDark ? 'dark' : 'light' };
-    persist();
-    if (motionReduced()) return render();
-    const at = renderCount;
-    const flip = ++themeFlips;
+    saveThemeChoice({ theme: toDark ? 'dark' : 'light' });
+    const change = () => { syncThemeSwitch(); applyTheme(); };
+    if (motionReduced()) return change();
     revealTheme(sw, () => {
-      sw.classList.toggle('is-dark', toDark);
-      sw.setAttribute('aria-checked', String(toDark));
-      sw.title = toDark ? 'Switch to light mode' : 'Switch to dark mode';
       // The watery slide: the knob's front edge sets off first and the back
       // edge follows, so it flows across like a drop; a glint sweeps over
       // the glass with it (styles.css).
       sw.classList.remove('slide-to-dark', 'slide-to-light');
       void sw.offsetWidth; // restart the animation on a quick second click
       sw.classList.add(toDark ? 'slide-to-dark' : 'slide-to-light');
-      applyTheme();
-    }, { fromSwitch: true }).then(() => { if (flip === themeFlips && renderCount === at) render(); });
+      change();
+    }, { fromSwitch: true });
   });
 
   document.getElementById('btn-settings')?.addEventListener('click', () => {
-    state.modal = 'settings';
-    render();
+    openModal('settings');
   });
   document.getElementById('btn-data')?.addEventListener('click', () => {
-    state.modal = 'data';
-    render();
+    openModal('data');
   });
   document.getElementById('btn-guide')?.addEventListener('click', () => {
     guideQuery = '';
-    state.modal = 'guide';
     // The search box is there when wanted, but isn't focused on opening
     // (focus goes to the current section's tab, so no keyboard pops up).
-    render();
+    openModal('guide');
   });
-  wireGuideEvents();
-  wireSettingsModalEvents();
+  wireModalEvents();
 
   // Dashboard "Add work" shortcut — purely a convenience scroll/focus
   // into the existing form below; it creates no new state and submits
@@ -7015,6 +7198,24 @@ function wireEvents() {
   );
   root.querySelectorAll('[data-cycle-delete]').forEach((b) => b.addEventListener('click', () => deleteCycle(b.dataset.cycleDelete)));
 
+  document.getElementById('btn-sample-data')?.addEventListener('click', loadSampleData);
+
+  // One persistent listener (it used to be re-added with { once: true } on
+  // every render, so the first key typed inside a dialog used it up and
+  // Escape then stopped closing the Guide/Settings).
+  if (!escListenerInstalled) {
+    document.addEventListener('keydown', escToClose, true);
+    escListenerInstalled = true;
+  }
+}
+
+let escListenerInstalled = false;
+
+/** Everything inside the open window, whichever it is. */
+function wireModalEvents() {
+  wireGuideEvents();
+  wireSettingsModalEvents();
+
   // Export-options dialog
   document.getElementById('btn-export-confirm')?.addEventListener('click', confirmExport);
   document.getElementById('btn-export-cancel')?.addEventListener('click', closeModal);
@@ -7030,21 +7231,9 @@ function wireEvents() {
     })
   );
 
-  document.getElementById('btn-sample-data')?.addEventListener('click', loadSampleData);
-
   // Data modal (in the app these are wired with the Settings section)
   if (WEBSITE_BUILD) wireDataSections();
-
-  // One persistent listener (it used to be re-added with { once: true } on
-  // every render, so the first key typed inside a dialog used it up and
-  // Escape then stopped closing the Guide/Settings).
-  if (!escListenerInstalled) {
-    document.addEventListener('keydown', escToClose, true);
-    escListenerInstalled = true;
-  }
 }
-
-let escListenerInstalled = false;
 
 /** Escape closes the open dialog — unless a picker inside it is open, in
  *  which case that Escape belongs to the picker (its own handler closes it).
@@ -7227,6 +7416,8 @@ function startNativeBootScreen() {
 /** Android back: close whatever is on top first, the way Escape does on a
  *  computer; only on the main screen does back leave the app. */
 function handleBackButton() {
+  // A second press while a window is still leaving belongs to that window.
+  if (document.querySelector('.modal-backdrop.is-closing, .wr-dialog-backdrop.is-closing, dialog.is-closing')) return;
   if (cancelOpenDialog()) return;
   if (datePickerOpen || jobPickerOpen || timePickerOpen || optionPickerOpenId) {
     if (datePickerOpen) closeDatePicker();
@@ -7237,7 +7428,7 @@ function handleBackButton() {
   }
   const openDialogs = document.querySelectorAll('dialog[open]');
   if (openDialogs.length) {
-    openDialogs[openDialogs.length - 1].close();
+    closeWindow(openDialogs[openDialogs.length - 1]);
     return;
   }
   if (state.modal) {
@@ -7245,10 +7436,7 @@ function handleBackButton() {
     return;
   }
   if (state.noteEditingId) {
-    const id = state.noteEditingId;
-    state.noteEditingId = null;
-    focusAfterRender = focusById(`note-edit-btn-${id}`);
-    render();
+    closeNoteEditor(state.noteEditingId);
     return;
   }
   if (state.view === 'notes') {

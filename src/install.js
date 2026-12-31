@@ -15,6 +15,8 @@
  * person says they have installed it by hand (Safari and Firefox never tell
  * a page that they did).
  */
+import { closeWindow } from './dialog.js';
+
 const DONE_KEY = 'workroaster_install_done';
 
 let promptEvent = null; // the browser's saved "you may install" event
@@ -154,7 +156,8 @@ function openSteps(method, { hasRecords, openBackup }) {
       <button class="btn primary" data-install-close type="button">Got it</button>
     </div>`;
   const opener = document.activeElement;
-  const close = () => dialog.close();
+  const close = () => closeWindow(dialog);
+  dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Escape
   dialog.querySelector('[data-install-close]').addEventListener('click', close);
   dialog.querySelector('[data-install-done]').addEventListener('click', () => {
     try { localStorage.setItem(DONE_KEY, '1'); } catch { /* storage blocked: hidden for this visit only */ }
@@ -162,7 +165,7 @@ function openSteps(method, { hasRecords, openBackup }) {
     close();
     syncInstall();
   });
-  dialog.querySelector('[data-install-backup]')?.addEventListener('click', () => { close(); openBackup(); });
+  dialog.querySelector('[data-install-backup]')?.addEventListener('click', () => { close().then(openBackup); });
   dialog.addEventListener('mousedown', (e) => { if (e.target === dialog) close(); }); // the backdrop
   dialog.addEventListener('close', () => {
     dialog.remove();

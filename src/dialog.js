@@ -13,6 +13,26 @@
  * dialog and returned to where it was afterwards.
  */
 
+const CLOSE_MS = 220; // the closing animation in styles.css is a little shorter
+
+function motionOff() {
+  return document.documentElement.dataset.motion === 'minimal' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Close a <dialog> with the same short animation the other windows have.
+ *  Resolves once it has closed; a second tap on the way out does nothing new. */
+export function closeWindow(dialog) {
+  if (!dialog.open) return Promise.resolve();
+  if (motionOff()) { dialog.close(); return Promise.resolve(); }
+  if (!dialog.closing) {
+    dialog.classList.add('is-closing');
+    dialog.closing = new Promise((done) => {
+      setTimeout(() => { dialog.close(); done(); }, CLOSE_MS);
+    });
+  }
+  return dialog.closing;
+}
+
 let current = null; // { close(result) } while a dialog is open
 
 /** Close the open dialog as if Cancel was chosen. Returns true if one was open. */
@@ -85,7 +105,7 @@ function open(options) {
   const ui = build(options);
   document.body.append(ui.backdrop);
   document.documentElement.classList.add('has-wr-dialog');
-  requestAnimationFrame(() => ui.backdrop.classList.add('is-open'));
+  requestAnimationFrame(() => { if (current?.backdrop === ui.backdrop) ui.backdrop.classList.add('is-open'); });
 
   return new Promise((resolve) => {
     const focusables = () => [ui.field, ui.cancel, ui.ok].filter(Boolean);
@@ -108,12 +128,23 @@ function open(options) {
       if (!current) return;
       current = null;
       document.removeEventListener('keydown', onKey, true);
-      ui.backdrop.remove();
-      document.documentElement.classList.remove('has-wr-dialog');
-      if (prevFocus && typeof prevFocus.focus === 'function' && prevFocus.isConnected) prevFocus.focus({ preventScroll: true });
-      resolve(options.input ? (result === null ? null : String(result)) : result === true);
+      const gone = () => {
+        ui.backdrop.remove();
+        if (!current) {
+          document.documentElement.classList.remove('has-wr-dialog');
+          if (prevFocus && typeof prevFocus.focus === 'function' && prevFocus.isConnected) prevFocus.focus({ preventScroll: true });
+        }
+        resolve(options.input ? (result === null ? null : String(result)) : result === true);
+      };
+      if (motionOff()) return gone();
+      // The answer is handed over once the window has left, so whatever it
+      // starts (rebuilding the page, say) can't make the animation stumble.
+      ui.box.inert = true;
+      ui.backdrop.classList.remove('is-open');
+      ui.backdrop.classList.add('is-closing');
+      setTimeout(gone, CLOSE_MS);
     };
-    current = { close: finish };
+    current = { close: finish, backdrop: ui.backdrop };
     document.addEventListener('keydown', onKey, true);
     ui.ok.addEventListener('click', () => finish(options.input ? ui.field.value : true));
     ui.cancel.addEventListener('click', () => finish(null));
