@@ -42,7 +42,7 @@ Android app.
 
 The current pay cycle, totals and the work calendar, in the light and dark themes:
 
-<img alt="WorkRoaster dashboard in the light theme: $588.64 earned this cycle, a bar for each shift, totals and the work calendar" src="docs/screenshots/dashboard-light.png" width="800" />
+<img alt="WorkRoaster dashboard in the light theme: $795.60 earned this cycle, a bar for each shift, totals and the work calendar" src="docs/screenshots/dashboard-light.png" width="800" />
 
 <img alt="WorkRoaster dashboard in the dark theme" src="docs/screenshots/dashboard-dark.png" width="800" />
 
