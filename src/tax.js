@@ -76,44 +76,44 @@ const AU = {
 };
 
 const US_BANDS = {
-  single: { deduction: 16100, bands: [[12400, 0.1], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [640600, 0.35], [Infinity, 0.37]], addlMedicare: 200000 },
-  married: { deduction: 32200, bands: [[24800, 0.1], [100800, 0.12], [211400, 0.22], [403550, 0.24], [512450, 0.32], [768700, 0.35], [Infinity, 0.37]], addlMedicare: 250000 },
+  single: { deduction: 16600, bands: [[12800, 0.1], [52025, 0.12], [109125, 0.22], [208325, 0.24], [264550, 0.32], [661375, 0.35], [Infinity, 0.37]], addlMedicare: 200000 },
+  married: { deduction: 33200, bands: [[25600, 0.1], [104050, 0.12], [218250, 0.22], [416650, 0.24], [529100, 0.32], [793650, 0.35], [Infinity, 0.37]], addlMedicare: 250000 },
 };
 
 const US = {
   id: 'US',
   name: 'United States',
   currency: 'USD',
-  year: 'Tax year 2026 (federal)',
-  checked: '2026-11',
+  year: 'Tax year 2027 (federal)',
+  checked: '2027-01',
   options: [
     { id: 'filing', type: 'select', label: 'Filing status', default: 'single', choices: [{ value: 'single', label: 'Single' }, { value: 'married', label: 'Married filing jointly' }] },
     { id: 'fica', type: 'toggle', label: 'Include Social Security and Medicare (FICA)', default: true },
   ],
   bands: [
-    ['Standard deduction', '$16,100 single · $32,200 joint'],
-    ['$0 – $12,400 (single)', '10%'],
-    ['$12,401 – $50,400', '12%'],
-    ['$50,401 – $105,700', '22%'],
-    ['$105,701 – $201,775', '24%'],
-    ['$201,776 – $256,225', '32%'],
-    ['$256,226 – $640,600', '35%'],
-    ['Over $640,600', '37%'],
+    ['Standard deduction', '$16,600 single · $33,200 joint'],
+    ['$0 – $12,800 (single)', '10%'],
+    ['$12,801 – $52,025', '12%'],
+    ['$52,026 – $109,125', '22%'],
+    ['$109,126 – $208,325', '24%'],
+    ['$208,326 – $264,550', '32%'],
+    ['$264,551 – $661,375', '35%'],
+    ['Over $661,375', '37%'],
   ],
   explain: [
-    'Federal income tax on income after the standard deduction (joint filers: thresholds roughly double; 37% above $768,700).',
-    'FICA: Social Security 6.2% on wages up to $184,500, Medicare 1.45% (plus 0.9% above $200,000 single / $250,000 joint).',
+    'Federal income tax on income after the standard deduction (joint filers: thresholds roughly double; 37% above $793,650).',
+    'FICA: Social Security 6.2% on wages up to $192,300, Medicare 1.45% (plus 0.9% above $200,000 single / $250,000 joint).',
   ],
   notes: 'Federal only — state and local income taxes are not included. No credits (child tax credit, EITC) or itemised deductions.',
   sources: [
-    { label: 'IRS – Tax inflation adjustments for tax year 2026 (IR-2025-103)', url: 'https://www.irs.gov/node/151941' },
-    { label: 'SSA – 2026 Social Security changes (wage base)', url: 'https://www.ssa.gov/news/en/cola/factsheets/2026.html' },
+    { label: 'IRS – Tax inflation adjustments for tax year 2027 (IR-2026-133)', url: 'https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts' },
+    { label: 'SSA – 2027 Social Security changes (wage base)', url: 'https://www.ssa.gov/news/en/cola/factsheets/2027.html' },
   ],
   compute(income, o) {
     const t = US_BANDS[o.filing] || US_BANDS.single;
     const parts = [{ label: 'Federal income tax', amount: progressive(pos(income - t.deduction), t.bands) }];
     if (o.fica) {
-      parts.push({ label: 'Social Security', amount: 0.062 * Math.min(income, 184500) });
+      parts.push({ label: 'Social Security', amount: 0.062 * Math.min(income, 192300) });
       parts.push({ label: 'Medicare', amount: 0.0145 * income + 0.009 * pos(income - t.addlMedicare) });
     }
     return parts;
@@ -167,7 +167,7 @@ const KR = {
   name: 'South Korea',
   currency: 'KRW',
   year: '2026 (calendar year)',
-  checked: '2026-11',
+  checked: '2027-01',
   options: [{ id: 'local', type: 'toggle', label: 'Include local income tax (10% of national tax)', default: true }],
   bands: [
     ['Up to ₩14,000,000', '6%'],
@@ -184,7 +184,7 @@ const KR = {
     'The earned income tax credit is applied (55% of tax up to ₩1.3M, 30% above; limited by salary).',
     'Local income tax adds 10% of the national tax.',
   ],
-  notes: 'Progressive rates for a resident employee. Social insurance (pension, health, employment) and other credits are not included. Not for the 19% flat-rate option for foreign workers.',
+  notes: 'Progressive rates for a resident employee. Social insurance (pension, health, employment) and other credits are not included. Not for the 19% flat-rate option for foreign workers. (Wider 6% and 15% bands are planned for 2027 income, but are not law yet.)',
   sources: [
     { label: 'PwC Worldwide Tax Summaries – Korea: deductions', url: 'https://taxsummaries.pwc.com/republic-of-korea/individual/deductions' },
     { label: 'PwC Worldwide Tax Summaries – Korea: tax credits', url: 'https://taxsummaries.pwc.com/republic-of-korea/individual/other-tax-credits-and-incentives' },
@@ -202,7 +202,7 @@ const KR = {
   },
 };
 
-/** Japan 2026: employment income deduction (給与所得控除), minimum ¥740,000. */
+/** Japan 2026 and 2027: employment income deduction (給与所得控除), minimum ¥740,000. */
 export function jpEmploymentDeduction(salary) {
   const d =
     salary <= 1.9e6 ? 650000
@@ -213,7 +213,7 @@ export function jpEmploymentDeduction(salary) {
   return Math.min(salary, Math.max(740000, d));
 }
 
-/** Japan 2026: national basic deduction (基礎控除) by total income. */
+/** Japan 2026 and 2027: national basic deduction (基礎控除) by total income. */
 export function jpBasicDeduction(totalIncome) {
   if (totalIncome <= 4.89e6) return 1.04e6;
   if (totalIncome <= 6.55e6) return 670000;
@@ -228,8 +228,8 @@ const JP = {
   id: 'JP',
   name: 'Japan',
   currency: 'JPY',
-  year: '2026 (calendar year)',
-  checked: '2026-11',
+  year: '2027 (calendar year)',
+  checked: '2027-01',
   options: [{ id: 'resident', type: 'toggle', label: 'Include resident tax (about 10%, billed the following year)', default: true }],
   bands: [
     ['Up to ¥1,950,000', '5%'],
@@ -241,21 +241,22 @@ const JP = {
     ['Over ¥40M', '45%'],
   ],
   explain: [
-    'Salary first gets the employment income deduction (at least ¥740,000 for 2026) and the basic deduction (¥1,040,000 for total income up to ¥4.89M; less above).',
-    'National income tax plus the 2.1% reconstruction surtax.',
+    'Salary first gets the employment income deduction (at least ¥740,000 for 2026 and 2027) and the basic deduction (¥1,040,000 for total income up to ¥4.89M; less above).',
+    'National income tax plus 2.1% in surtaxes: 1.1% for reconstruction and, from January 2027, 1% for defence.',
     'Resident tax (municipal + prefectural) is about 10% of income after a ¥430,000 deduction, and is billed the following year.',
   ],
   notes: 'Social insurance (health, pension, employment — roughly 15% of salary) is not included, nor are dependant or other deductions.',
   sources: [
     { label: 'JETRO – Taxes in Japan (rates and employment income deduction)', url: 'https://www.jetro.go.jp/en/invest/setting_up/section3/page7/' },
     { label: 'BDO – Japan 2026 tax reform (deductions)', url: 'https://www.bdo.global/en-gb/insights/tax/expatriate-tax/japan-2026-tax-reform-new-exemptions,-new-surtax,-new-global-mobility-implications' },
-    { label: 'National Tax Agency', url: 'https://www.nta.go.jp/english/' },
+    { label: 'National Tax Agency – deductions for 2026 and 2027 (Japanese)', url: 'https://www.nta.go.jp/publication/pamph/gensen/nencho2026/pdf/102.pdf' },
+    { label: 'Ministry of Finance – 2026 tax reform (surtaxes from January 2027)', url: 'https://www.mof.go.jp/english//policy/tax_policy/tax_reform/08keyhighlight.pdf' },
   ],
   compute(income, o) {
     const employmentIncome = pos(income - jpEmploymentDeduction(income));
     const taxable = Math.floor(pos(employmentIncome - jpBasicDeduction(employmentIncome)) / 1000) * 1000;
     const national = progressive(taxable, [[1.95e6, 0.05], [3.3e6, 0.1], [6.95e6, 0.2], [9e6, 0.23], [18e6, 0.33], [40e6, 0.4], [Infinity, 0.45]]);
-    const parts = [{ label: 'Income tax (incl. 2.1% surtax)', amount: national * 1.021 }];
+    const parts = [{ label: 'Income tax (incl. 2.1% surtaxes)', amount: national * 1.021 }];
     if (o.resident) parts.push({ label: 'Resident tax', amount: pos(employmentIncome - 430000) * 0.1 });
     return parts;
   },
@@ -266,7 +267,7 @@ const MY = {
   name: 'Malaysia',
   currency: 'MYR',
   year: 'Year of assessment 2026',
-  checked: '2026-11',
+  checked: '2027-01',
   options: [],
   bands: [
     ['RM0 – 5,000', '0%'],
@@ -284,7 +285,7 @@ const MY = {
     'Chargeable income = income minus the RM9,000 individual relief.',
     'A RM400 rebate applies when chargeable income is RM35,000 or less.',
   ],
-  notes: 'Resident individual. EPF, insurance, lifestyle and other reliefs are not included, so the estimate may be higher than your actual tax. (Budget 2027 proposes changes from YA 2027.)',
+  notes: 'Resident individual. EPF, insurance, lifestyle and other reliefs are not included, so the estimate may be higher than your actual tax. (Budget 2027 proposes changes from YA 2027, not law yet.)',
   sources: [
     { label: 'PwC Malaysian Tax Booklet 2026/2027 – Personal income tax', url: 'https://www.pwc.com/my/en/publications/mtb/personal-income-tax.html' },
     { label: 'LHDN (HASiL) – Inland Revenue Board of Malaysia', url: 'https://www.hasil.gov.my/' },

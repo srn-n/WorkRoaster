@@ -25,12 +25,17 @@ test('Australia 2026–27: $100,000 → $20,520 income tax + $2,000 Medicare lev
   assert.equal(part(annualTax('AU', 30000), 'Medicare'), 198.9);
 });
 
-test('USA 2026 single: $85,000 → $9,870 federal tax (after $16,100 standard deduction)', () => {
+test('USA 2027 single: $85,000 → $9,589.50 federal tax (after $16,600 standard deduction)', () => {
   const r = annualTax('US', 85000, { filing: 'single', fica: true });
-  assert.equal(part(r, 'Federal'), 9870);
+  // taxable 68,400: 1,280 + 12% × 39,225 + 22% × 16,375 = 9,589.50
+  assert.equal(part(r, 'Federal'), 9589.5);
   assert.equal(part(r, 'Social Security'), 5270);
   assert.equal(part(r, 'Medicare'), 1232.5);
-  assert.equal(part(annualTax('US', 300000, { fica: true }), 'Social Security'), 11439);
+  assert.equal(part(annualTax('US', 300000, { fica: true }), 'Social Security'), 11922.6);
+  // IRS figures for a couple: 33,200 deduction, 37% above 793,650.
+  const m = annualTax('US', 100000, { filing: 'married' });
+  assert.equal(part(m, 'Federal'), 7504);
+  assert.equal(part(annualTax('US', 200000, { filing: 'married' }), 'Federal'), 2560 + 0.12 * 78450 + 0.22 * 62750);
 });
 
 test('UK 2026–27: £60,000 → £11,432 income tax; NI 8% / 2%', () => {
@@ -51,9 +56,9 @@ test('South Korea 2026: employment deduction table and capped credit', () => {
   assert.equal(part(r, 'Local'), (4177500 - 740000) * 0.1);
 });
 
-test('Japan 2026: deductions and national + resident tax', () => {
+test('Japan 2027: deductions and national + resident tax', () => {
   assert.equal(jpEmploymentDeduction(4e6), 1.24e6); // NTA table: 20% + ¥440,000
-  assert.equal(jpEmploymentDeduction(1.5e6), 740000); // 2026 minimum
+  assert.equal(jpEmploymentDeduction(1.5e6), 740000); // 2026 and 2027 minimum
   assert.equal(jpBasicDeduction(2.76e6), 1.04e6);
   const r = annualTax('JP', 4e6, { resident: true });
   // employment income 2.76M − basic 1.04M = 1.72M taxable × 5% = 86,000 × 1.021
