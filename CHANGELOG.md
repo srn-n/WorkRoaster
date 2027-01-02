@@ -2,7 +2,7 @@
 
 All notable changes to WorkRoaster are listed here.
 
-## Unreleased
+## 1.0.5 — 2027-01-02
 
 - **Tax estimate for 2027:** new United States federal figures (standard deduction, brackets, Social Security limit). Japan is marked 2027; its figures stay the same.
 - **Android app:** targets Android 17. It now needs Android 8 or newer (was Android 7).
